@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>
+/* ===== 여기만 고치면 됩니다 =====
+   아래 따옴표 " " 안에 신청 페이지 주소를 붙여 넣으세요.
+   https:// 로 시작하고 /exec 로 끝나는 주소입니다.
+   비워 두면 "준비하고 있습니다"가 보입니다. */
+var SIGNUP_URL = "https://script.google.com/a/~/macros/s/AKfycbxmv73FspoTfg2sHgRxsdMn08oN8SuJQOIacXhcHNP6F748qS8WE12433-TatlX6PRl/exec";
+/* ===== 여기까지 ===== */
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KDS 트랙데이 참가 신청</title>
+<meta name="description" content="KOREA DRIFT SERIES 트랙데이 참가 신청 페이지입니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KDS 트랙데이 참가 신청">
+<meta property="og:description" content="KOREA DRIFT SERIES 트랙데이 참가 신청 페이지입니다.">
+<meta property="og:url" content="https://kds-trackday.github.io/">
+<meta property="og:image" content="https://kds-trackday.github.io/kds-logo.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1179">
+<meta property="og:image:height" content="619">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+body{margin:0;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6;text-align:center;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:24px 20px 56px}
+img{display:block;width:100%;height:auto}
+h1{font-size:24px;margin:8px 0}
+p{color:#c9ced6;margin:0;font-size:16px}
+.go{display:block;max-width:360px;margin:28px auto 16px;padding:18px 20px;border-radius:12px;background:#fff;color:#000;font-size:20px;font-weight:700;text-decoration:none}
+.go:hover{background:#e3e6ea}
+.go:focus-visible{outline:3px solid #6cb0ff;outline-offset:3px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="kds-logo.png" width="1179" height="619" alt="KDS KOREA DRIFT SERIES">
+<h1>트랙데이 참가 신청</h1>
+<div id="open" hidden>
+<a class="go" id="go" href="#">신청하러 가기</a>
+<p>이미 신청하신 분도 이 버튼을 누른 뒤 '내 신청 보기'를 눌러 주세요.</p>
+</div>
+<p id="wait">신청 페이지를 준비하고 있습니다. 곧 이 주소에서 신청하실 수 있습니다.</p>
+</main>
+<script>
+(function(){
+  var url = String(SIGNUP_URL || "").trim();
+  if(!/^https:\/\/\S+$/.test(url)) return;
+  document.getElementById("go").href = url;
+  document.getElementById("open").hidden = false;
+  document.getElementById("wait").hidden = true;
+})();
+</script>
+</body>
+</html>
