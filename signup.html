@@ -1,0 +1,3283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KDS 트랙데이 참가 신청">
+<meta property="og:description" content="KOREA DRIFT SERIES 트랙데이 참가 신청 페이지입니다.">
+<meta property="og:url" content="https://kds-trackday.github.io/signup.html">
+<meta property="og:image" content="https://kds-trackday.github.io/kds-logo.png">
+<meta property="og:locale" content="ko_KR">
+<title>KDS 트랙데이 참가 신청</title>
+<style>
+:root{
+  --fg:#1f2933;
+  --muted:#5b6875;
+  --bg:#f4f6f8;
+  --card:#ffffff;
+  --border:#d5dbe1;
+  --input-border:#c5cdd4;
+  --green:#17694a;
+  --green-dark:#12523a;
+  --green-soft:#e8f3ee;
+  --green-tag:#d9f0e3;
+  --green-text:#14573d;
+  --warn-bg:#fff1cc;
+  --warn-text:#5f4700;
+  --gray-bg:#eceff1;
+  --gray-text:#56616b;
+  --red:#b42318;
+  --red-bg:#fef3f2;
+  --red-border:#e3b5b0;
+  --box:#f5f7f8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  position:relative;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--fg);
+  background:var(--bg);
+  line-height:1.5;
+  font-size:14px;
+  color-scheme:light;
+}
+button,input,select,textarea{
+  font:inherit;
+  color:inherit;
+}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.52}
+
+.page{
+  max-width:440px;
+  margin:0 auto;
+  padding:14px 10px 40px;
+  width:100%;
+  min-width:0;
+}
+@media (min-width:480px){
+  .page{padding:20px 14px 44px}
+}
+.m{
+  background:var(--card);
+  color:var(--fg);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:16px 14px;
+  font-size:14px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+@media (min-width:420px){
+  .m{padding:18px}
+}
+.m h3{font-size:19px;margin:0 0 2px;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+.m h4{font-size:14px;margin:18px 0 8px;overflow-wrap:anywhere;min-width:0}
+.g{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere;min-width:0}
+.r{color:var(--red)}
+.box{
+  background:var(--box);
+  border-radius:10px;
+  padding:11px;
+  font-size:12.5px;
+  margin-top:8px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.box.warn{
+  background:var(--warn-bg);
+  color:var(--warn-text);
+  border:1px solid #ebd28c;
+}
+.box.danger{
+  background:var(--red-bg);
+  color:var(--red);
+  border:1px solid var(--red-border);
+}
+.box.ok{
+  background:var(--green-soft);
+  color:var(--green-text);
+  border:1px solid #b8decb;
+}
+
+.cal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:14px 0 8px;
+}
+.cal-head h4{margin:0}
+.cal-nav{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex-shrink:0;
+}
+.cal{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:3px;
+  text-align:center;
+}
+.cal > *{min-width:0}
+.cal b{
+  font-size:11.5px;
+  color:var(--muted);
+  font-weight:500;
+  padding-bottom:3px;
+}
+.d{
+  padding:7px 0;
+  border-radius:8px;
+  font-size:13px;
+  color:#8a939c;
+  border:none;
+  background:transparent;
+  width:100%;
+}
+.d.multi{
+  padding:3px 0;
+  line-height:1.15;
+}
+.d-cnt{
+  display:block;
+  font-size:9.5px;
+  font-weight:700;
+  opacity:.9;
+}
+.d.o{
+  background:var(--green-soft);
+  color:var(--green-text);
+  font-weight:600;
+}
+.d.o:hover{background:#d7ece1}
+.d.wl{
+  background:var(--warn-bg);
+  color:var(--warn-text);
+  font-weight:600;
+}
+.d.wl:hover{background:#fae6a8}
+.d.s{
+  background:var(--green);
+  color:#fff;
+  font-weight:700;
+}
+.day-event-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:8px;
+}
+.day-event-btn{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  text-align:left;
+  border:1px solid var(--input-border);
+  background:#fff;
+  border-radius:9px;
+  padding:8px 10px;
+  font-size:13px;
+  min-width:0;
+}
+.day-event-btn:hover{background:#f5f7f8}
+.day-event-btn.active{
+  border-color:var(--green);
+  background:var(--green-soft);
+  font-weight:700;
+}
+.day-event-title{
+  flex:1 1 auto;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.month-pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+}
+.pill{
+  border:1px solid var(--input-border);
+  background:#fff;
+  border-radius:999px;
+  padding:3px 9px;
+  font-size:12px;
+  color:var(--fg);
+}
+.pill.active{
+  background:var(--green-soft);
+  border-color:var(--green);
+  color:var(--green-text);
+  font-weight:700;
+}
+
+.field{margin-top:10px}
+.field label{
+  display:block;
+  font-size:13.5px;
+  font-weight:500;
+  margin-bottom:3px;
+}
+.f{
+  width:100%;
+  border:1px solid var(--input-border);
+  border-radius:9px;
+  padding:9px 11px;
+  background:#fff;
+  font-size:14px;
+  min-width:0;
+}
+.f:focus{
+  outline:2px solid rgba(23,105,74,.22);
+  border-color:var(--green);
+}
+.hp-field{
+  position:absolute;
+  left:-9999px;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+}
+.consent-label{
+  display:flex;
+  align-items:flex-start;
+  gap:7px;
+  margin-top:7px;
+  font-weight:700;
+  cursor:pointer;
+}
+.consent-label input{
+  margin-top:2px;
+  width:16px;
+  height:16px;
+  flex-shrink:0;
+  accent-color:var(--green);
+}
+
+.btn{
+  display:block;
+  width:100%;
+  background:var(--green);
+  color:#fff;
+  border:none;
+  text-align:center;
+  border-radius:10px;
+  padding:12px;
+  font-weight:700;
+  font-size:14px;
+  margin-top:14px;
+  overflow-wrap:anywhere;
+}
+.btn:hover:not(:disabled){background:var(--green-dark)}
+.btn.secondary{
+  background:#fff;
+  color:var(--fg);
+  border:1px solid var(--input-border);
+}
+.btn.danger{
+  background:var(--red);
+  color:#fff;
+}
+.bs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:10px;
+}
+.b{
+  border:1px solid var(--input-border);
+  background:#fff;
+  color:var(--fg);
+  border-radius:9px;
+  padding:7px 10px;
+  font-size:12.5px;
+  font-weight:500;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.b:hover:not(:disabled){background:#f5f7f8}
+.b.s{
+  background:var(--green);
+  border-color:var(--green);
+  color:#fff;
+  font-weight:700;
+}
+.b.s:hover:not(:disabled){background:var(--green-dark)}
+.b.r{
+  color:var(--red);
+  border-color:var(--red-border);
+  background:#fff;
+}
+.b.r:hover:not(:disabled){background:var(--red-bg)}
+.b.sm{padding:5px 8px;font-size:12px}
+
+.p{
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:12px;
+  margin-top:10px;
+  background:#fff;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.t{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  min-width:0;
+}
+.t > *{min-width:0;overflow-wrap:anywhere}
+.tag{
+  font-size:11.5px;
+  border-radius:7px;
+  padding:2px 8px;
+  white-space:normal;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  font-weight:600;
+}
+.tag.w{background:var(--warn-bg);color:var(--warn-text)}
+.tag.k{background:var(--green-tag);color:var(--green-text)}
+.tag.c{background:var(--gray-bg);color:var(--gray-text)}
+.tag.dng{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.tags-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0;max-width:100%}
+
+.kv{
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr);
+  gap:5px 8px;
+  margin:0;
+}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+
+.mine-entry{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid #e6eaee;
+  flex-wrap:wrap;
+}
+.review-big{
+  font-size:17px;
+  font-weight:700;
+  color:var(--fg);
+  overflow-wrap:anywhere;
+  word-break:break-all;
+}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.divider{border:none;border-top:1px solid #e6eaee;margin:14px 0}
+
+.vote-opt{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:12px;
+  margin-top:10px;
+  min-height:44px;
+  cursor:pointer;
+  background:#fff;
+}
+.vote-opt.on{
+  border:2px solid var(--green);
+  background:var(--green-soft);
+  padding:11px;
+}
+.vote-opt input[type="radio"]{
+  flex:none;
+  width:18px;
+  height:18px;
+  margin:3px 0 0;
+  accent-color:var(--green);
+}
+.vote-opt > div{min-width:0;overflow-wrap:anywhere}
+.vote-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+  margin-top:10px;
+  font-size:13.5px;
+  min-width:0;
+}
+.vote-row > *{min-width:0;overflow-wrap:anywhere}
+.vote-bar{
+  height:12px;
+  border-radius:6px;
+  background:#e8ebef;
+  overflow:hidden;
+  margin-top:4px;
+}
+.vote-bar i{display:block;height:100%}
+
+.toast-wrap{
+  position:fixed;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:60;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:min(92vw,400px);
+  pointer-events:none;
+}
+.toast{
+  background:#1f2933;
+  color:#fff;
+  padding:10px 14px;
+  border-radius:10px;
+  font-size:13px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+  overflow-wrap:anywhere;
+}
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,30,.52);
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+}
+.modal-backdrop.hidden{display:none}
+.modal{
+  background:#fff;
+  border-radius:16px;
+  max-width:420px;
+  width:100%;
+  max-height:90vh;
+  overflow-y:auto;
+  padding:18px;
+  box-shadow:0 12px 32px rgba(0,0,0,.22);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.modal h3{margin:0 0 8px;font-size:17px;overflow-wrap:anywhere}
+.modal-msg{
+  font-size:13.5px;
+  color:var(--fg);
+  white-space:pre-wrap;
+  margin:0 0 12px;
+  overflow-wrap:anywhere;
+}
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:14px;
+  flex-wrap:wrap;
+}
+</style>
+</head>
+<body>
+<main class="page" id="app" aria-live="polite"></main>
+
+<div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <p id="modal-msg" class="modal-msg"></p>
+    <div id="modal-extra"></div>
+    <div class="modal-actions">
+      <button type="button" id="modal-cancel" class="b">취소</button>
+      <button type="button" id="modal-ok" class="b s">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+ * Shared Crypto Constants (identical across both HTML files)
+ * ============================================================ */
+var RRN_KEY_ALGO = {name:"RSA-OAEP", modulusLength:3072, publicExponent:new Uint8Array([1,0,1]), hash:"SHA-256"};
+function rrnOaepLabel(eventId, keyId, reqHash){
+  return new TextEncoder().encode("v1|" + eventId + "|" + keyId + "|" + reqHash);
+}
+
+var WEBCRYPTO_AVAILABLE = !!(
+  typeof window !== "undefined" &&
+  window.crypto &&
+  window.crypto.subtle &&
+  typeof window.crypto.getRandomValues === "function" &&
+  typeof window.crypto.subtle.importKey === "function" &&
+  typeof window.crypto.subtle.encrypt === "function" &&
+  typeof window.crypto.subtle.digest === "function" &&
+  typeof TextEncoder !== "undefined"
+);
+
+var DAY_NAMES = ["일","월","화","수","목","금","토"];
+
+var ERROR_MESSAGES = {
+  busy:"지금 신청이 몰리고 있습니다. 잠시 뒤 다시 눌러 주세요.",
+  updating:"페이지를 고치는 중입니다. 잠시 뒤 다시 눌러 주세요.",
+  checking:"저장됐는지 확인하고 있습니다. 잠시 뒤 다시 눌러 주세요.",
+  failed:"저장하지 못했습니다. 다시 눌러 주세요.",
+  held:"잠시 신청을 받지 않습니다.",
+  denied:"유효하지 않거나 만료된 링크입니다. 신청 화면의 '내 신청 보기'에서 새 링크를 받아 주세요.",
+  refused:"이 페이지를 쓸 수 없습니다.",
+  changed:"그사이 내용이 바뀌었습니다. 다시 확인해 주세요.",
+  mismatch:"내용이 달라졌습니다. 처음부터 다시 해 주세요.",
+  already:"이미 처리되었습니다.",
+  limited:"요청이 많습니다. 잠시 뒤 다시 해 주세요.",
+  invalid:"입력 내용을 확인해 주세요.",
+  looksRrn:"주민등록번호로 보이는 숫자가 있습니다. 지우고 다시 눌러 주세요.",
+  notAllowed:"지금은 처리할 수 없습니다.",
+  mailQuota:"오늘 보낼 수 있는 메일이 모자랍니다. 내일 다시 해 주세요."
+};
+
+function errMsg(res, fallback){
+  if(res && res.message) return String(res.message);
+  if(res && res.code && ERROR_MESSAGES[res.code]) return ERROR_MESSAGES[res.code];
+  return fallback || "요청을 처리하지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+}
+
+function isRetryableCode(code){
+  return code === "busy" || code === "updating" || code === "checking" || code === "failed" || code === "limited" || code === "mailQuota";
+}
+
+/* ============================================================
+ * Safe DOM Helpers (textContent only, never innerHTML)
+ * ============================================================ */
+function el(tag, attrs, children){
+  var node = document.createElement(tag);
+  if(attrs){
+    Object.keys(attrs).forEach(function(k){
+      var v = attrs[k];
+      if(v === null || v === undefined || v === false) return;
+      if(k === "class") node.className = v;
+      else if(k === "text") node.textContent = String(v);
+      else if(k === "value") node.value = String(v);
+      else if(k === "checked") node.checked = !!v;
+      else if(k === "disabled") node.disabled = !!v;
+      else if(k.indexOf("on") === 0 && typeof v === "function"){
+        node.addEventListener(k.slice(2).toLowerCase(), v);
+      } else {
+        node.setAttribute(k, v === true ? "" : String(v));
+      }
+    });
+  }
+  if(children !== undefined && children !== null){
+    var list = Array.isArray(children) ? children : [children];
+    list.forEach(function(c){
+      if(c === null || c === undefined || c === false) return;
+      if(typeof c === "string" || typeof c === "number"){
+        node.appendChild(document.createTextNode(String(c)));
+      } else {
+        node.appendChild(c);
+      }
+    });
+  }
+  return node;
+}
+
+function clearNode(node){
+  while(node.firstChild) node.removeChild(node.firstChild);
+}
+
+function showToast(msg){
+  var wrap = document.getElementById("toast-wrap");
+  var item = el("div", {class:"toast", text:msg});
+  wrap.appendChild(item);
+  setTimeout(function(){
+    if(item.parentNode) item.parentNode.removeChild(item);
+  }, 3600);
+}
+
+/* ============================================================
+ * Modal
+ * ============================================================ */
+var modalState = null;
+
+function openModal(opts){
+  modalState = {onConfirm:opts.onConfirm, opener:opts.triggerEl || document.activeElement};
+  var backdrop = document.getElementById("modal-backdrop");
+  document.getElementById("modal-title").textContent = opts.title || "확인";
+  document.getElementById("modal-msg").textContent = opts.message || "";
+  var extra = document.getElementById("modal-extra");
+  clearNode(extra);
+  if(opts.extraNode) extra.appendChild(opts.extraNode);
+  var okBtn = document.getElementById("modal-ok");
+  okBtn.textContent = opts.okText || "확인";
+  okBtn.className = opts.danger ? "b r" : "b s";
+  document.getElementById("modal-cancel").textContent = opts.cancelText || "취소";
+  backdrop.classList.remove("hidden");
+  okBtn.focus();
+}
+
+function closeModal(){
+  var prev = modalState;
+  modalState = null;
+  document.getElementById("modal-backdrop").classList.add("hidden");
+  if(prev && prev.opener && prev.opener.isConnected && typeof prev.opener.focus === "function"){
+    prev.opener.focus();
+  }
+}
+
+document.getElementById("modal-cancel").addEventListener("click", closeModal);
+document.getElementById("modal-backdrop").addEventListener("click", function(e){
+  if(e.target === e.currentTarget) closeModal();
+});
+document.addEventListener("keydown", function(e){
+  if((e.key === "Escape" || e.key === "Esc") && modalState){
+    e.preventDefault();
+    closeModal();
+  }
+});
+document.getElementById("modal-ok").addEventListener("click", function(){
+  if(!modalState) return;
+  var fn = modalState.onConfirm;
+  if(fn){
+    var res = fn();
+    if(res === false) return;
+  }
+  closeModal();
+});
+
+/* ============================================================
+ * Date, Money, Copy, Validation & Crypto Helpers
+ * ============================================================ */
+function pad2(n){ return n < 10 ? "0" + n : String(n); }
+
+function clientKstToday(){
+  var now = new Date();
+  var kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  return kst.getFullYear() + "-" + pad2(kst.getMonth() + 1) + "-" + pad2(kst.getDate());
+}
+
+function parseDate(iso){
+  var parts = String(iso || "").split("-");
+  if(parts.length !== 3) return null;
+  var y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+  if(!y || !m || !d) return null;
+  return new Date(y, m - 1, d);
+}
+
+function formatKoreanDate(iso){
+  var dt = parseDate(iso);
+  if(!dt) return String(iso || "");
+  return (dt.getMonth() + 1) + "월 " + dt.getDate() + "일(" + DAY_NAMES[dt.getDay()] + ")";
+}
+
+function formatKoreanDateFull(iso){
+  var dt = parseDate(iso);
+  if(!dt) return String(iso || "");
+  return dt.getFullYear() + "년 " + (dt.getMonth() + 1) + "월 " + dt.getDate() + "일(" + DAY_NAMES[dt.getDay()] + ")";
+}
+
+function formatKoreanDateShort(iso){
+  var dt = parseDate(iso);
+  if(!dt) return String(iso || "");
+  return (dt.getMonth() + 1) + "월 " + dt.getDate() + "일";
+}
+
+function formatMoney(n){
+  return Number(n || 0).toLocaleString("ko-KR") + "원";
+}
+
+function formatRefundDaysText(days){
+  var d = Number(days || 0);
+  return d === 0 ? "행사 당일" : ("행사 " + d + "일 전");
+}
+
+function formatVoteDeadlineKorean(deadline){
+  var m = String(deadline || "").match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})/);
+  if(!m) return String(deadline || "");
+  var datePart = formatKoreanDate(m[1]);
+  var h = Number(m[2]);
+  var min = Number(m[3]);
+  var timePart;
+  if(h === 0) timePart = "오전 0시";
+  else if(h <= 5) timePart = "새벽 " + h + "시";
+  else if(h <= 11) timePart = "오전 " + h + "시";
+  else if(h === 12) timePart = "낮 12시";
+  else if(h <= 17) timePart = "오후 " + (h - 12) + "시";
+  else if(h <= 20) timePart = "저녁 " + (h - 12) + "시";
+  else timePart = "밤 " + (h - 12) + "시";
+  if(min > 0) timePart += " " + min + "분";
+  return datePart + " " + timePart;
+}
+
+function statusTagClass(status){
+  if(status === "입금 확인") return "tag k";
+  if(status === "입금 대기" || status === "대기") return "tag w";
+  if(status === "환불 필요") return "tag dng";
+  return "tag c";
+}
+
+function execCommandCopy(text){
+  var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  var ta = el("textarea", {style:"position:absolute;left:-9999px;opacity:0;top:" + scrollY + "px", value:text});
+  ta.setAttribute("readonly", "");
+  document.body.appendChild(ta);
+  ta.select();
+  var copied = false;
+  try{ copied = !!document.execCommand("copy"); } catch(e){ copied = false; }
+  document.body.removeChild(ta);
+  return copied;
+}
+
+function looksLikeRrn(text){
+  var norm = String(text === null || text === undefined ? "" : text).replace(/[\uFF10-\uFF19]/g, function(ch){
+    return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+  });
+  return /(^|[^\d])\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[\s\-–.·_\/]*[1-8]\d{6}(?!\d)/.test(norm);
+}
+
+function checkFieldsForRrn(values){
+  for(var i = 0; i < values.length; i++){
+    if(looksLikeRrn(values[i])) return true;
+  }
+  return false;
+}
+
+function normalizeRrnDigits(raw){
+  return String(raw || "").replace(/[\uFF10-\uFF19]/g, function(ch){
+    return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+  }).replace(/[\s\-]/g, "");
+}
+
+function validateRrnDigits(raw){
+  var d = normalizeRrnDigits(raw);
+  if(!/^\d{13}$/.test(d)) return {ok:false, error:"주민등록번호 13자리를 숫자로 입력해 주세요."};
+  var yy = Number(d.slice(0, 2));
+  var mm = Number(d.slice(2, 4));
+  var dd = Number(d.slice(4, 6));
+  var g = Number(d.slice(6, 7));
+  if(g < 1 || g > 8) return {ok:false, error:"주민등록번호 앞 6자리와 뒤 첫 자리(1~8)를 확인해 주세요."};
+  var year = (g === 1 || g === 2 || g === 5 || g === 6 ? 1900 : 2000) + yy;
+  if(mm < 1 || mm > 12 || dd < 1 || dd > 31) return {ok:false, error:"주민등록번호 앞 6자리 생년월일을 확인해 주세요."};
+  var dt = new Date(year, mm - 1, dd);
+  if(dt.getFullYear() !== year || dt.getMonth() !== mm - 1 || dt.getDate() !== dd){
+    return {ok:false, error:"주민등록번호 앞 6자리 생년월일이 올바르지 않습니다."};
+  }
+  return {ok:true, digits:d};
+}
+
+function maskRrnDigits(digits){
+  var d = normalizeRrnDigits(digits);
+  if(d.length >= 6) return d.slice(0, 6) + "-●●●●●●●";
+  return "●●●●●●-●●●●●●●";
+}
+
+function validateApplicantDetails(data, requireEmail){
+  var name = String(data.name || "").trim();
+  var depositorName = String(data.depositorName || "").trim();
+  var phone = String(data.phone || "").trim();
+  var email = String(data.email || "").trim();
+  var address = String(data.address || "").trim();
+  var team = String(data.team || "").trim();
+  if(!name || name.length > 40) return {ok:false, error:"이름을 1~40자 이내로 입력해 주세요."};
+  if(depositorName.length > 40) return {ok:false, error:"입금자 이름은 40자 이내로 입력해 주세요."};
+  if(!phone || phone.length > 20 || !/^[0-9+\-\s()]{7,20}$/.test(phone)){
+    return {ok:false, error:"연락처를 올바르게 입력해 주세요. (예: 010-0000-0000)"};
+  }
+  if(requireEmail){
+    if(!email || email.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      return {ok:false, error:"이메일 주소를 올바르게 입력해 주세요."};
+    }
+  }
+  if(!address || address.length > 120) return {ok:false, error:"주소를 1~120자 이내로 입력해 주세요."};
+  if(!team || team.length > 40) return {ok:false, error:"팀명을 입력해 주세요. 개인이면 '개인'이라고 적어 주세요."};
+  if(checkFieldsForRrn([name, depositorName, phone, requireEmail ? email : "", address, team])){
+    return {ok:false, error:ERROR_MESSAGES.looksRrn};
+  }
+  return {
+    ok:true,
+    cleaned:{name:name, depositorName:depositorName, phone:phone, email:email, address:address, team:team}
+  };
+}
+
+function validateRefundAccount(data){
+  var bank = String((data && data.bank) || "").trim();
+  var account = String((data && data.account) || "").trim();
+  var holder = String((data && data.holder) || "").trim();
+  if(!bank || bank.length > 30) return {ok:false, error:"환불받으실 은행 이름을 1~30자 이내로 입력해 주세요."};
+  if(!account || account.length < 5 || account.length > 35 || !/^[0-9\-\s]{5,35}$/.test(account)){
+    return {ok:false, error:"환불 계좌번호를 숫자와 하이픈(-)으로 올바르게 입력해 주세요."};
+  }
+  if(!holder || holder.length > 40) return {ok:false, error:"예금주 이름을 1~40자 이내로 입력해 주세요."};
+  if(checkFieldsForRrn([bank, holder])){
+    return {ok:false, error:ERROR_MESSAGES.looksRrn};
+  }
+  return {ok:true, cleaned:{bank:bank, account:account, holder:holder}};
+}
+
+function bytesToHex(bytes){
+  var out = "";
+  for(var i = 0; i < bytes.length; i++){
+    out += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+  }
+  return out;
+}
+
+function bytesToBase64(bytes){
+  var bin = "";
+  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function base64ToBytes(b64){
+  var bin = atob(b64);
+  var arr = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+function makeRequestId(){
+  var arr = new Uint8Array(32);
+  // Whoever knows the request number gets the completion links again, so a guessable one is worse than none
+  if(!window.crypto || typeof window.crypto.getRandomValues !== "function") return "";
+  window.crypto.getRandomValues(arr);
+  return bytesToHex(arr);
+}
+
+function sha256Hex(str){
+  var data = new TextEncoder().encode(str);
+  return window.crypto.subtle.digest("SHA-256", data).then(function(buf){
+    return bytesToHex(new Uint8Array(buf));
+  });
+}
+
+function encryptRrnForRequest(eventId, keyId, pubB64, requestId, digits13){
+  if(!WEBCRYPTO_AVAILABLE){
+    return Promise.reject(new Error("다른 브라우저에서 열어 주세요."));
+  }
+  return sha256Hex(requestId).then(function(reqHash){
+    var label = rrnOaepLabel(eventId, keyId, reqHash);
+    return window.crypto.subtle.importKey(
+      "spki",
+      base64ToBytes(pubB64),
+      {name:RRN_KEY_ALGO.name, hash:RRN_KEY_ALGO.hash},
+      false,
+      ["encrypt"]
+    ).then(function(pubKey){
+      var plainBytes = new TextEncoder().encode(digits13);
+      return window.crypto.subtle.encrypt({name:RRN_KEY_ALGO.name, label:label}, pubKey, plainBytes);
+    }).then(function(buf){
+      var cipher = bytesToBase64(new Uint8Array(buf));
+      if(!/^[A-Za-z0-9+/]{512}$/.test(cipher)){
+        throw new Error("암호화 결과를 확인하지 못했습니다.");
+      }
+      return {keyId:keyId, cipher:cipher, consent:true};
+    });
+  });
+}
+
+/* ============================================================
+ * google.script.run Wrapper & Retryable Request ID Store
+ * ============================================================ */
+var NO_RANDOM_TEXT = "이 브라우저에서는 안전하게 저장할 수 없습니다. 크롬이나 사파리 같은 다른 브라우저에서 열어 주세요.";
+
+// The address of the web app when this page is served from outside Google (build-front.js fills it in)
+var API_URL = "https://script.google.com/macros/s/AKfycbxmv73FspoTfg2sHgRxsdMn08oN8SuJQOIacXhcHNP6F748qS8WE12433-TatlX6PRl/exec";
+
+function callByFetch(fnName, args){
+  // No cookies: which Google accounts are signed in must not matter
+  return fetch(API_URL, {
+    method:"POST",
+    credentials:"omit",
+    referrerPolicy:"no-referrer",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({fn:fnName, args:args || []})
+  }).then(function(r){
+    if(!r.ok) throw new Error("http");
+    return r.json();
+  }).then(function(res){
+    if(res && typeof res === "object") return res;
+    return {ok:false, code:"failed", message:"응답을 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요."};
+  }).catch(function(){
+    return {ok:false, code:"failed", transportError:true, message:"연결이 불안정해 결과를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요."};
+  });
+}
+
+function callPublic(fnName, args){
+  // These begin with a request number; without one nothing is sent
+  var needsRequestId = ["submitApplication", "updateMine", "cancelMine", "saveRefundAccount", "castVote", "submitRrn"].indexOf(fnName) >= 0;
+  if(needsRequestId && !(args && args[0])){
+    return Promise.resolve({ok:false, code:"failed", message:NO_RANDOM_TEXT});
+  }
+  if(API_URL) return callByFetch(fnName, args);
+  return new Promise(function(resolve){
+    if(typeof google === "undefined" || !google.script || !google.script.run){
+      resolve({ok:false, code:"failed", message:"서버와 연결할 수 없습니다. 페이지를 새로 열어 주세요."});
+      return;
+    }
+    var runner = google.script.run
+      .withSuccessHandler(function(res){
+        if(res && typeof res === "object") resolve(res);
+        else resolve({ok:false, code:"failed", message:"응답을 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요."});
+      })
+      .withFailureHandler(function(){
+        resolve({ok:false, code:"failed", transportError:true, message:"연결이 불안정해 결과를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요."});
+      });
+    if(typeof runner[fnName] !== "function"){
+      resolve({ok:false, code:"failed", message:"요청 기능을 찾을 수 없습니다."});
+      return;
+    }
+    runner[fnName].apply(runner, args || []);
+  });
+}
+
+var pendingRequests = {};
+
+function getOrCreateRequestId(slotKey, fingerprint){
+  var cur = pendingRequests[slotKey];
+  if(cur && cur.fingerprint === fingerprint) return cur.requestId;
+  var id = makeRequestId();
+  if(!id) return "";
+  pendingRequests[slotKey] = {fingerprint:fingerprint, requestId:id};
+  return id;
+}
+
+function clearRequestSlot(slotKey){
+  delete pendingRequests[slotKey];
+}
+
+/* ============================================================
+ * App State
+ * ============================================================ */
+var initialDate = parseDate(clientKstToday()) || new Date();
+var state = {
+  view:"loading",          // "loading" | "updating" | "loadError" | "form" | "confirm" | "result" | "mine" | "mineLookup" | "vote"
+  loadErrorMsg:"",
+  today:clientKstToday(),
+  pubData:null,            // {settings, events, today}
+  calYear:initialDate.getFullYear(),
+  calMonth:initialDate.getMonth() + 1,
+  selectedEventId:"",
+  calendarDayPickerDate:null,
+  busy:false,
+  formError:"",
+  formErrorTop:false,     // the reason for coming back from the confirm screen stands above the form
+  mineNotice:"",
+  formDraft:{
+    name:"",
+    depositorName:"",
+    phone:"",
+    email:"",
+    address:"",
+    team:"개인",
+    rrnPlain:"",
+    rrnConsent:false,
+    consent1:false,
+    consent2:false,
+    consent3:false,
+    afterRefundConsent:false
+  },
+  // Stored across retries after plaintext RRN has been cleared on "이대로 신청하기"
+  signupRetry:null,        // {fingerprint, requestId, form, shown, rrn}
+  lastResult:null,
+
+  // Hash-linked personal view
+  activeView:"",           // "mine" | "vote"
+  activeId:"",
+  activeToken:"",
+  returnToMine:false,
+  viewLoading:false,
+  viewError:"",
+  viewErrorCode:"",
+  viewErrorData:null,
+  mineData:null,
+  mineEditMode:false,
+  mineEditDraft:null,
+  mineFormError:"",
+  mineRefundEditMode:false,
+  mineRefundDraft:{bank:"", account:"", holder:"", code:""},
+  mineRefundCodeMsg:"",
+  mineRefundError:"",
+  mineRrnError:"",
+  mineRrnConsent:false,
+  mineRrnRetry:null,       // {fingerprint, requestId, rrn}
+  voteData:null,
+  voteSelected:"",
+  voteError:"",
+  mineLookupDraft:{name:"", email:""},
+  mineLookupMsg:"",
+  mineLookupError:"",
+  mineLookupBusy:false
+};
+
+function clearSignupRrnPlain(){
+  state.formDraft.rrnPlain = "";
+}
+
+function resetSignupDraft(){
+  state.formDraft = {
+    name:"",
+    depositorName:"",
+    phone:"",
+    email:"",
+    address:"",
+    team:"개인",
+    rrnPlain:"",
+    rrnConsent:false,
+    consent1:false,
+    consent2:false,
+    consent3:false,
+    afterRefundConsent:false
+  };
+  state.signupRetry = null;
+  clearRequestSlot("submitApplication");
+}
+
+function getSelectedEvent(){
+  if(!state.pubData || !Array.isArray(state.pubData.events)) return null;
+  var events = state.pubData.events;
+  for(var i = 0; i < events.length; i++){
+    if(events[i].id === state.selectedEventId) return events[i];
+  }
+  for(var j = 0; j < events.length; j++){
+    if(!events[j].isFull && !isEventHeld(events[j])) return events[j];
+  }
+  return events.length ? events[0] : null;
+}
+
+function isEventHeld(ev){
+  return !!(ev && (ev.held || ev.rrn === "wait"));
+}
+
+function eventNeedsRrn(ev){
+  return !!(ev && ev.rrn && typeof ev.rrn === "object" && ev.rrn.keyId && ev.rrn.pub);
+}
+
+function getInsurerLabel(name){
+  var s = String(name || "").trim();
+  return s || "보험(공제)사";
+}
+
+function parseHashString(raw){
+  var h = String(raw || "").replace(/^#/, "");
+  var out = {};
+  if(!h) return out;
+  h.split("&").forEach(function(pair){
+    if(!pair) return;
+    var idx = pair.indexOf("=");
+    var k = idx >= 0 ? pair.slice(0, idx) : pair;
+    var v = idx >= 0 ? pair.slice(idx + 1) : "";
+    try{
+      out[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, " "));
+    } catch(e){
+      out[k] = v;
+    }
+  });
+  return out;
+}
+
+/* ============================================================
+ * Data Loaders
+ * ============================================================ */
+function loadPublicData(targetView){
+  state.view = targetView || "loading";
+  state.loadErrorMsg = "";
+  render();
+  callPublic("getPublicData", []).then(function(res){
+    if(!res.ok){
+      if(res.code === "updating"){
+        state.view = "updating";
+        state.loadErrorMsg = errMsg(res);
+      } else {
+        state.view = "loadError";
+        state.loadErrorMsg = errMsg(res);
+      }
+      render();
+      return;
+    }
+    var d = res.data || {};
+    state.pubData = {
+      settings:d.settings || {
+        eventName:d.eventName || "트랙데이",
+        contactLink:d.contactLink || "",
+        refundDays:d.refundDays !== undefined ? Number(d.refundDays) : 0,
+        insurerName:d.insurerName || "",
+        organizerName:d.organizerName || "",
+        retentionText:d.retentionText || ""
+      },
+      events:Array.isArray(d.events) ? d.events : []
+    };
+    if(d.today) state.today = String(d.today);
+    var sel = getSelectedEvent();
+    if(sel){
+      state.selectedEventId = sel.id;
+      var dt = parseDate(sel.date);
+      if(dt){
+        state.calYear = dt.getFullYear();
+        state.calMonth = dt.getMonth() + 1;
+      }
+    }
+    state.view = targetView === "confirm" ? "confirm" : "form";
+    render();
+  });
+}
+
+function openPersonalView(viewName, id, token){
+  state.activeView = viewName;
+  state.activeId = String(id || "");
+  state.activeToken = String(token || "");
+  state.view = viewName;
+  state.viewLoading = true;
+  state.viewError = "";
+  state.viewErrorCode = "";
+  state.viewErrorData = null;
+  state.mineData = null;
+  state.voteData = null;
+  state.mineEditMode = false;
+  state.mineEditDraft = null;
+  state.mineFormError = "";
+  state.mineNotice = "";
+  state.mineRefundEditMode = false;
+  state.mineRefundDraft = {bank:"", account:"", holder:"", code:""};
+  state.mineRefundCodeMsg = "";
+  state.mineRefundError = "";
+  state.mineRrnError = "";
+  state.mineRrnConsent = false;
+  state.mineRrnRetry = null;
+  state.voteError = "";
+  render();
+
+  callPublic("getView", [viewName, state.activeId, state.activeToken]).then(function(res){
+    state.viewLoading = false;
+    if(!res.ok){
+      if(res.code === "updating"){
+        state.view = "updating";
+        state.loadErrorMsg = errMsg(res);
+      } else {
+        state.viewErrorCode = res.code || "denied";
+        state.viewError = errMsg(res);
+        state.viewErrorData = res.data || null;
+      }
+      render();
+      return;
+    }
+    if(viewName === "mine"){
+      state.mineData = res.data || {};
+    } else {
+      state.voteData = res.data || {};
+      state.voteSelected = state.voteData.voteChoice || "";
+    }
+    render();
+  });
+}
+
+function buildDepositCopyText(r){
+  return [
+    "행사: " + (r.eventTitle || ""),
+    "날짜: " + formatKoreanDateFull(r.date),
+    "신청번호: " + (r.id || ""),
+    "참가비: " + formatMoney(r.fee),
+    "은행: " + (r.bank || ""),
+    "계좌번호: " + (r.account || ""),
+    "예금주: " + (r.holder || ""),
+    "입금 기한: " + (r.dueText || formatKoreanDateFull(r.depositDeadline))
+  ].join("\n");
+}
+
+function renderVoteResultsBlock(counts, isFrozen){
+  var wrap = el("div");
+  wrap.appendChild(el("hr", {class:"divider"}));
+  wrap.appendChild(el("b", {text:isFrozen ? "마감된 투표 결과" : "지금 투표 결과"}));
+  var total = Number(counts && counts.total || 0);
+  var noVoteTotal = Number((counts && counts.none) || 0) + Number((counts && counts.notNotified) || 0);
+  function pct(n){
+    return total > 0 ? ((Number(n || 0) / total) * 100).toFixed(1) + "%" : "0%";
+  }
+  [
+    {label:"올려서라도 참가", count:counts ? counts.yes : 0, color:"#17694a"},
+    {label:"올리면 참가 안 함", count:counts ? counts.no : 0, color:"#b4574a"},
+    {label:isFrozen ? "투표 안 함" : "아직 투표 안 함", count:noVoteTotal, color:"#8a929d"}
+  ].forEach(function(item){
+    var row = el("div", {class:"vote-row"});
+    row.appendChild(el("span", {text:item.label}));
+    row.appendChild(el("b", {text:item.count + "명"}));
+    wrap.appendChild(row);
+    var bar = el("div", {class:"vote-bar"});
+    bar.appendChild(el("i", {style:"width:" + pct(item.count) + ";background:" + item.color}));
+    wrap.appendChild(bar);
+  });
+  wrap.appendChild(el("div", {
+    class:"g",
+    style:"margin-top:10px",
+    text:"인원만 보이고 이름은 보이지 않습니다."
+  }));
+  return wrap;
+}
+
+/* ============================================================
+ * View Renderers
+ * ============================================================ */
+function renderUpdatingOrError(isUpdating){
+  var card = el("div", {class:"m"});
+  card.appendChild(el("h3", {text:isUpdating ? "페이지를 고치는 중입니다" : "화면을 불러오지 못했습니다"}));
+  card.appendChild(el("div", {
+    class:isUpdating ? "box warn" : "box danger",
+    text:state.loadErrorMsg || (isUpdating ? ERROR_MESSAGES.updating : "잠시 뒤 다시 열어 주세요.")
+  }));
+  card.appendChild(el("button", {
+    type:"button",
+    class:"btn",
+    text:"다시 불러오기",
+    onClick:function(){
+      if(state.activeView && state.activeId && state.activeToken){
+        openPersonalView(state.activeView, state.activeId, state.activeToken);
+      } else {
+        loadPublicData();
+      }
+    }
+  }));
+  return card;
+}
+
+function renderSignupForm(){
+  var s = (state.pubData && state.pubData.settings) || {};
+  var openEvents = (state.pubData && state.pubData.events) || [];
+  var selectedEv = getSelectedEvent();
+  if(selectedEv) state.selectedEventId = selectedEv.id;
+
+  var held = isEventHeld(selectedEv);
+  var needsRrn = eventNeedsRrn(selectedEv);
+  var insurerLabel = getInsurerLabel(s.insurerName);
+
+  var card = el("div", {class:"m"});
+  card.appendChild(el("h3", {
+    text:selectedEv ? (selectedEv.title + " · " + formatKoreanDate(selectedEv.date)) : (s.eventName || "트랙데이 참가 신청")
+  }));
+  if(state.formError && state.formErrorTop){
+    card.appendChild(el("div", {class:"box danger", text:state.formError}));
+  }
+
+  var periodText = selectedEv
+    ? ("접수 기간: " + selectedEv.openDate + " ~ " + selectedEv.closeDate)
+    : "접수 중인 일정이 없습니다";
+  card.appendChild(el("div", {class:"g", text:periodText}));
+
+  var mineEntry = el("div", {class:"mine-entry"});
+  mineEntry.appendChild(el("span", {class:"g", text:"이미 신청하셨거나 링크를 잃어버리셨나요?"}));
+  mineEntry.appendChild(el("button", {
+    type:"button",
+    class:"b sm",
+    text:"내 신청 보기",
+    onClick:function(){
+      state.mineLookupMsg = "";
+      state.mineLookupError = "";
+      state.view = "mineLookup";
+      render();
+    }
+  }));
+  card.appendChild(mineEntry);
+
+  // Calendar header + month nav
+  var calHead = el("div", {class:"cal-head"});
+  var h4 = el("h4");
+  h4.appendChild(document.createTextNode("참가 일정 "));
+  h4.appendChild(el("span", {class:"r", text:"*"}));
+  h4.appendChild(document.createTextNode(" · " + state.calYear + "년 " + state.calMonth + "월"));
+  calHead.appendChild(h4);
+
+  var nav = el("div", {class:"cal-nav"});
+  nav.appendChild(el("button", {
+    type:"button",
+    class:"b sm",
+    text:"◀",
+    "aria-label":"이전 달",
+    onClick:function(){
+      state.calMonth--;
+      if(state.calMonth < 1){ state.calMonth = 12; state.calYear--; }
+      render();
+    }
+  }));
+  nav.appendChild(el("button", {
+    type:"button",
+    class:"b sm",
+    text:"▶",
+    "aria-label":"다음 달",
+    onClick:function(){
+      state.calMonth++;
+      if(state.calMonth > 12){ state.calMonth = 1; state.calYear++; }
+      render();
+    }
+  }));
+  calHead.appendChild(nav);
+  card.appendChild(calHead);
+
+  // Calendar grid
+  var cal = el("div", {class:"cal"});
+  DAY_NAMES.forEach(function(dn){ cal.appendChild(el("b", {text:dn})); });
+  var firstDay = new Date(state.calYear, state.calMonth - 1, 1).getDay();
+  var daysInMonth = new Date(state.calYear, state.calMonth, 0).getDate();
+  for(var sp = 0; sp < firstDay; sp++) cal.appendChild(el("span"));
+
+  var eventsByDate = {};
+  var monthsWithEvents = {};
+  openEvents.forEach(function(ev){
+    if(!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+    eventsByDate[ev.date].push(ev);
+    monthsWithEvents[String(ev.date || "").slice(0, 7)] = true;
+  });
+
+  function selectEvent(targetEv){
+    if(state.selectedEventId !== targetEv.id){
+      state.formDraft.afterRefundConsent = false;
+      state.formDraft.rrnConsent = false;
+      clearSignupRrnPlain();
+      state.signupRetry = null;
+      clearRequestSlot("submitApplication");
+    }
+    state.selectedEventId = targetEv.id;
+    state.formError = "";
+  }
+
+  for(var d = 1; d <= daysInMonth; d++){
+    var iso = state.calYear + "-" + pad2(state.calMonth) + "-" + pad2(d);
+    var evList = eventsByDate[iso];
+    if(!evList || !evList.length){
+      cal.appendChild(el("span", {class:"d", text:String(d)}));
+    } else if(evList.length === 1){
+      var evForDay = evList[0];
+      var isSel = selectedEv && selectedEv.id === evForDay.id;
+      var cls = isSel ? "d s" : (evForDay.isFull ? "d wl" : "d o");
+      (function(targetEv, btnCls){
+        cal.appendChild(el("button", {
+          type:"button",
+          class:btnCls,
+          text:String(d),
+          title:formatKoreanDate(targetEv.date) + " " + targetEv.title + (targetEv.isFull ? " (대기 신청)" : " (남은 자리 " + targetEv.seatsLeft + ")"),
+          onClick:function(){
+            state.calendarDayPickerDate = null;
+            selectEvent(targetEv);
+            render();
+          }
+        }));
+      })(evForDay, cls);
+    } else {
+      var anySel = selectedEv && evList.some(function(e){ return e.id === selectedEv.id; });
+      var anySeat = evList.some(function(e){ return !e.isFull; });
+      var multiCls = (anySel ? "d s" : (anySeat ? "d o" : "d wl")) + " multi";
+      (function(dayIso, dayEvents, btnCls, dayNum){
+        cal.appendChild(el("button", {
+          type:"button",
+          class:btnCls,
+          title:formatKoreanDate(dayIso) + " (" + dayEvents.length + "개 행사)",
+          onClick:function(){
+            state.calendarDayPickerDate = dayIso;
+            var alreadyOnDay = selectedEv && dayEvents.some(function(e){ return e.id === selectedEv.id; });
+            if(!alreadyOnDay) selectEvent(dayEvents[0]);
+            state.formError = "";
+            render();
+          }
+        }, [
+          document.createTextNode(String(dayNum)),
+          el("span", {class:"d-cnt", text:dayEvents.length + "개"})
+        ]));
+      })(iso, evList, multiCls, d);
+    }
+  }
+  card.appendChild(cal);
+
+  var multiDate = null;
+  if(state.calendarDayPickerDate && eventsByDate[state.calendarDayPickerDate] && eventsByDate[state.calendarDayPickerDate].length > 1){
+    multiDate = state.calendarDayPickerDate;
+  } else if(selectedEv && eventsByDate[selectedEv.date] && eventsByDate[selectedEv.date].length > 1){
+    multiDate = selectedEv.date;
+  }
+  if(multiDate){
+    var sameDayList = eventsByDate[multiDate];
+    var dayBox = el("div", {class:"p", style:"margin-top:8px"});
+    dayBox.appendChild(el("b", {text:formatKoreanDate(multiDate) + " 행사가 " + sameDayList.length + "개 있습니다. 제목을 골라 주세요."}));
+    var dayList = el("div", {class:"day-event-list"});
+    sameDayList.forEach(function(item){
+      var isActiveItem = selectedEv && selectedEv.id === item.id;
+      dayList.appendChild(el("button", {
+        type:"button",
+        class:isActiveItem ? "day-event-btn active" : "day-event-btn",
+        onClick:function(){
+          selectEvent(item);
+          state.calendarDayPickerDate = multiDate;
+          render();
+        }
+      }, [
+        el("span", {class:"day-event-title", text:item.title}),
+        el("span", {class:item.isFull ? "tag w" : "tag k", text:item.isFull ? "대기 신청" : ("남은 자리 " + item.seatsLeft)})
+      ]));
+    });
+    dayBox.appendChild(dayList);
+    card.appendChild(dayBox);
+  }
+
+  var ymKeys = Object.keys(monthsWithEvents).sort();
+  if(ymKeys.length > 1){
+    var pills = el("div", {class:"month-pills"});
+    ymKeys.forEach(function(ym){
+      var parts = ym.split("-");
+      var y = Number(parts[0]), m = Number(parts[1]);
+      var active = y === state.calYear && m === state.calMonth;
+      pills.appendChild(el("button", {
+        type:"button",
+        class:active ? "pill active" : "pill",
+        text:y + "년 " + m + "월 행사 보기",
+        onClick:function(){
+          state.calYear = y;
+          state.calMonth = m;
+          render();
+        }
+      }));
+    });
+    card.appendChild(pills);
+  }
+
+  card.appendChild(el("div", {
+    class:"g",
+    style:"margin-top:7px",
+    text:"초록: 행사 날 · 노랑: 대기 신청 · 하나만 고를 수 있음"
+  }));
+
+  if(selectedEv){
+    var evBox = el("div", {class:"box"});
+    var line1 = el("div");
+    line1.appendChild(el("b", {text:formatKoreanDate(selectedEv.date) + " · " + selectedEv.title}));
+    line1.appendChild(document.createTextNode(" · 참가비 " + formatMoney(selectedEv.fee)));
+    if(selectedEv.raised){
+      line1.appendChild(document.createTextNode(" (올린 참가비 적용)"));
+    }
+    evBox.appendChild(line1);
+
+    var line2 = el("div", {style:"margin-top:3px"});
+    if(selectedEv.isFull){
+      line2.appendChild(el("span", {class:"tag w", text:"대기 신청"}));
+      line2.appendChild(document.createTextNode(" 정원이 마감되었습니다." + (selectedEv.waitlistCount > 0 ? (" (현재 대기 " + selectedEv.waitlistCount + "명)") : "") + " 운영자 승인 전에는 입금하지 마세요."));
+    } else {
+      if(selectedEv.confirmed >= selectedEv.minCount){
+        line2.appendChild(document.createTextNode("최소 인원(" + selectedEv.minCount + "명) 달성 · 지금 "));
+      } else {
+        line2.appendChild(document.createTextNode(selectedEv.minCount + "명 이상 입금하면 열립니다 · 지금 "));
+      }
+      line2.appendChild(el("b", {text:selectedEv.confirmed + "명"}));
+      line2.appendChild(document.createTextNode(" · 남은 자리 " + selectedEv.seatsLeft));
+    }
+    evBox.appendChild(line2);
+
+    if(selectedEv.isFull){
+      evBox.appendChild(el("div", {class:"g", style:"margin-top:4px", text:"대기 신청 상태에서는 언제든 취소하실 수 있습니다."}));
+      if(selectedEv.isAfterRefundDeadline){
+        evBox.appendChild(el("div", {class:"r", style:"margin-top:3px;font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 운영자 승인 후에는 취소하거나 환불받을 수 없습니다. (운영자 사유 환불 제외)"}));
+      } else {
+        evBox.appendChild(el("div", {class:"g", style:"margin-top:3px", text:"승인 후에는 " + formatRefundDaysText(s.refundDays) + "(" + formatKoreanDateShort(selectedEv.refundLastDate) + ")까지 환불 가능합니다."}));
+      }
+    } else if(selectedEv.isAfterRefundDeadline){
+      evBox.appendChild(el("div", {class:"r", style:"margin-top:4px;font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다. (운영자 사유 환불 제외)"}));
+    } else {
+      evBox.appendChild(el("div", {class:"g", style:"margin-top:4px", text:formatRefundDaysText(s.refundDays) + "(" + formatKoreanDateShort(selectedEv.refundLastDate) + ")까지 환불 가능합니다."}));
+    }
+    card.appendChild(evBox);
+
+    if(held){
+      card.appendChild(el("div", {class:"box danger", text:ERROR_MESSAGES.held}));
+    } else if(selectedEv.voteState === "open"){
+      var voteBox = el("div", {class:"box warn"});
+      voteBox.appendChild(el("div", {
+        text:"지금 참가비를 " + formatMoney(selectedEv.voteProposedFee) + "으로 올릴지 투표 중입니다. (투표 마감: " + formatVoteDeadlineKorean(selectedEv.voteDeadline) + ")"
+      }));
+      if(selectedEv.voteSilenceNotice){
+        voteBox.appendChild(el("div", {style:"margin-top:6px"}, [el("b", {text:selectedEv.voteSilenceNotice})]));
+      }
+      if(!selectedEv.isFull){
+        voteBox.appendChild(el("div", {
+          style:"margin-top:4px",
+          text:"지금 신청하시면 우선 현재 참가비(" + formatMoney(selectedEv.fee) + ")로 접수되며, 신청 완료 화면과 내 신청 보기에서 투표하실 수 있습니다."
+        }));
+      }
+      card.appendChild(voteBox);
+    } else if(selectedEv.voteState === "closed"){
+      card.appendChild(el("div", {class:"box danger", text:"참가비를 정하는 중이라 잠시 신청을 받지 않습니다."}));
+    }
+  } else {
+    card.appendChild(el("div", {class:"box warn", text:"현재 신청할 수 있는 열린 일정이 없습니다."}));
+  }
+
+  // Applicant Form
+  card.appendChild(el("h4", {text:"참가하시는 분"}));
+  var hpInput = el("input", {
+    type:"text",
+    name:"extra_website",
+    class:"hp-field",
+    tabindex:"-1",
+    autocomplete:"off",
+    "aria-hidden":"true"
+  });
+
+  var form = el("form", {
+    novalidate:true,
+    onSubmit:function(e){
+      e.preventDefault();
+      state.formError = "";
+      state.formErrorTop = false;
+      if(!selectedEv){
+        state.formError = "참가할 일정을 먼저 선택해 주세요.";
+        render();
+        return;
+      }
+      if(held){
+        state.formError = ERROR_MESSAGES.held;
+        render();
+        return;
+      }
+      if(selectedEv.voteState === "closed"){
+        state.formError = "참가비를 정하는 중이라 잠시 신청을 받지 않습니다.";
+        render();
+        return;
+      }
+      if(hpInput.value && String(hpInput.value).trim() !== ""){
+        state.formError = "요청을 처리할 수 없습니다. 다시 시도해 주세요.";
+        render();
+        return;
+      }
+      var check = validateApplicantDetails(state.formDraft, true);
+      if(!check.ok){
+        state.formError = check.error;
+        render();
+        return;
+      }
+      if(needsRrn){
+        if(!WEBCRYPTO_AVAILABLE){
+          state.formError = "다른 브라우저에서 열어 주세요.";
+          render();
+          return;
+        }
+        var rrnCheck = validateRrnDigits(state.formDraft.rrnPlain);
+        if(!rrnCheck.ok){
+          state.formError = rrnCheck.error;
+          render();
+          return;
+        }
+        if(!state.formDraft.rrnConsent){
+          state.formError = "주민등록번호 수집·이용 동의에 체크해 주세요.";
+          render();
+          return;
+        }
+      }
+      if(!state.formDraft.consent1 || !state.formDraft.consent2 || !state.formDraft.consent3){
+        state.formError = "필수 동의 항목 세 가지에 모두 동의해 주세요.";
+        render();
+        return;
+      }
+      if(selectedEv.isAfterRefundDeadline && !state.formDraft.afterRefundConsent){
+        state.formError = "환불 가능 기간이 지난 행사 안내에 동의해 주세요.";
+        render();
+        return;
+      }
+      state.signupRetry = null;
+      clearRequestSlot("submitApplication");
+      state.view = "confirm";
+      render();
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+  });
+
+  function addField(labelText, helperText, key, type, placeholder, maxLen, isRequired){
+    var fwrap = el("div", {class:"field"});
+    var lbl = el("label");
+    lbl.appendChild(document.createTextNode(labelText));
+    if(isRequired !== false){
+      lbl.appendChild(document.createTextNode(" "));
+      lbl.appendChild(el("span", {class:"r", text:"*"}));
+    }
+    if(helperText){
+      lbl.appendChild(document.createTextNode(" "));
+      lbl.appendChild(el("span", {class:"g", text:helperText}));
+    }
+    var inp = el("input", {
+      class:"f",
+      type:type || "text",
+      value:state.formDraft[key],
+      placeholder:placeholder,
+      maxlength:maxLen,
+      required:isRequired !== false,
+      onInput:function(ev){ state.formDraft[key] = ev.target.value; }
+    });
+    fwrap.appendChild(lbl);
+    fwrap.appendChild(inp);
+    form.appendChild(fwrap);
+  }
+
+  addField("이름", "", "name", "text", "예: 김체험", 40, true);
+  addField("입금자 이름 (신청자와 다를 때만)", "선택", "depositorName", "text", "신청자와 같으면 비워 두세요", 40, false);
+  addField("연락처", "", "phone", "tel", "예: 010-0000-0000", 20, true);
+
+  // Resident number field right after 연락처 when event rrn is {keyId, pub} (Section 12)
+  if(needsRrn){
+    var rrnWrap = el("div", {class:"field"});
+    var rrnLbl = el("label");
+    rrnLbl.appendChild(document.createTextNode("주민등록번호 "));
+    rrnLbl.appendChild(el("span", {class:"r", text:"*"}));
+    rrnLbl.appendChild(document.createTextNode(" "));
+    rrnLbl.appendChild(el("span", {class:"g", text:"숫자 13자리 · 브라우저에서 바로 암호화됩니다"}));
+    var rrnInp = el("input", {
+      class:"f mono",
+      type:"text",
+      inputmode:"numeric",
+      autocomplete:"off",
+      autocorrect:"off",
+      autocapitalize:"off",
+      spellcheck:"false",
+      maxlength:14,
+      placeholder:"숫자 13자리",
+      value:state.formDraft.rrnPlain,
+      onInput:function(ev){ state.formDraft.rrnPlain = ev.target.value; }
+    });
+    rrnWrap.appendChild(rrnLbl);
+    rrnWrap.appendChild(rrnInp);
+    form.appendChild(rrnWrap);
+
+    if(!WEBCRYPTO_AVAILABLE){
+      form.appendChild(el("div", {class:"box danger", text:"다른 브라우저에서 열어 주세요."}));
+    }
+
+    var rrnConsentBox = el("div", {class:"box"});
+    rrnConsentBox.appendChild(el("div", {
+      text:"주민등록번호 수집·이용 동의 (필수) · 보험(공제) 가입을 위해 " + insurerLabel + "에 전달하는 데만 쓰고, 가입이 끝나면 바로 지웁니다."
+    }));
+    var rrnCLbl = el("label", {class:"consent-label"});
+    rrnCLbl.appendChild(el("input", {
+      type:"checkbox",
+      checked:state.formDraft.rrnConsent,
+      onChange:function(ev){ state.formDraft.rrnConsent = ev.target.checked; }
+    }));
+    rrnCLbl.appendChild(document.createTextNode("동의합니다"));
+    rrnConsentBox.appendChild(rrnCLbl);
+    form.appendChild(rrnConsentBox);
+  }
+
+  addField("이메일", "접수·확정 안내용", "email", "email", "예: sample@example.com", 100, true);
+  addField("주소", "", "address", "text", "예: 예시시 예시구", 120, true);
+  addField("팀명", "개인이면 \"개인\"", "team", "text", "개인", 40, true);
+
+  form.appendChild(hpInput);
+
+  // General insurance box is omitted when RRN field is shown (Section 12)
+  if(!needsRrn){
+    var insBox = el("div", {class:"box"});
+    insBox.appendChild(el("b", {text:"보험(공제) 안내"}));
+    insBox.appendChild(el("div", {
+      text:"단체보험(공제) 가입에 필요한 정보는 별도 안내에 따라 처리됩니다."
+    }));
+    form.appendChild(insBox);
+  }
+
+  // Consent 1
+  var c1Box = el("div", {class:"box"});
+  c1Box.appendChild(el("b", {text:"개인정보 수집·이용 동의 (필수)"}));
+  var retentionSentence = needsRrn
+    ? "주민등록번호는 보험(공제) 가입이 끝나면 바로, 나머지는 행사와 환불이 끝나면 지웁니다."
+    : "수집한 정보는 행사와 환불이 끝나면 지웁니다.";
+  c1Box.appendChild(el("div", {
+    text:"참가 접수, 보험(공제) 가입, 안내에 씁니다. " + retentionSentence + " 동의하지 않으실 수 있으나, 그러면 신청할 수 없습니다."
+  }));
+  var c1Label = el("label", {class:"consent-label"});
+  c1Label.appendChild(el("input", {
+    type:"checkbox",
+    checked:state.formDraft.consent1,
+    onChange:function(ev){ state.formDraft.consent1 = ev.target.checked; }
+  }));
+  c1Label.appendChild(document.createTextNode("동의합니다"));
+  c1Box.appendChild(c1Label);
+  form.appendChild(c1Box);
+
+  // Consent 2
+  var c2Box = el("div", {class:"box"});
+  c2Box.appendChild(el("b", {text:"보험(공제)사에 전달 동의 (필수)"}));
+  var sharedItems = needsRrn ? "이름, 연락처, 주민등록번호" : "이름, 연락처";
+  c2Box.appendChild(el("div", {
+    text:"보험(공제) 가입을 위해 " + insurerLabel + "에 " + sharedItems + "를 전달합니다."
+  }));
+  var c2Label = el("label", {class:"consent-label"});
+  c2Label.appendChild(el("input", {
+    type:"checkbox",
+    checked:state.formDraft.consent2,
+    onChange:function(ev){ state.formDraft.consent2 = ev.target.checked; }
+  }));
+  c2Label.appendChild(document.createTextNode("동의합니다"));
+  c2Box.appendChild(c2Label);
+  form.appendChild(c2Box);
+
+  // Consent 3
+  var c3Box = el("div", {class:"box"});
+  c3Box.appendChild(el("b", {text:"인원 미달 투표 및 환불 규정 동의 (필수)"}));
+  c3Box.appendChild(el("div", {
+    text:"인원이 모자라면 참가비를 올릴지 하루 동안 투표합니다. 안내받은 날 투표하지 않으면 오른 참가비로 참가하는 것으로 처리됩니다. 환불은 " + formatRefundDaysText(s.refundDays) + "까지만 됩니다."
+  }));
+  var c3Label = el("label", {class:"consent-label"});
+  c3Label.appendChild(el("input", {
+    type:"checkbox",
+    checked:state.formDraft.consent3,
+    onChange:function(ev){ state.formDraft.consent3 = ev.target.checked; }
+  }));
+  c3Label.appendChild(document.createTextNode("동의합니다"));
+  c3Box.appendChild(c3Label);
+  form.appendChild(c3Box);
+
+  if(selectedEv && selectedEv.isAfterRefundDeadline){
+    var arBox = el("div", {class:"box danger"});
+    arBox.appendChild(el("b", {text:"환불 불가 안내 확인 (필수)"}));
+    arBox.appendChild(el("div", {
+      style:"margin-top:3px",
+      text:selectedEv.isFull
+        ? "환불 가능 기간이 지난 행사입니다. 대기 신청 상태에서는 언제든 취소할 수 있으나, 운영자 승인 후에는 취소하거나 환불받을 수 없습니다."
+        : "환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다."
+    }));
+    arBox.appendChild(el("div", {
+      style:"margin-top:3px",
+      text:"단, 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다."
+    }));
+    var arLabel = el("label", {class:"consent-label"});
+    arLabel.appendChild(el("input", {
+      type:"checkbox",
+      checked:state.formDraft.afterRefundConsent,
+      onChange:function(ev){ state.formDraft.afterRefundConsent = ev.target.checked; }
+    }));
+    arLabel.appendChild(document.createTextNode("확인하고 동의합니다"));
+    arBox.appendChild(arLabel);
+    form.appendChild(arBox);
+  }
+
+  var detailNotice = el("div", {class:"box warn"});
+  detailNotice.appendChild(el("b", {
+    text:"이메일이나 연락처를 잘못 적으시면 입금 안내와 행사 안내를 받으실 수 없습니다. 일부러 사실과 다르게 적으신 경우 다음 행사 참가가 제한될 수 있습니다."
+  }));
+  form.appendChild(detailNotice);
+
+  if(state.formError && !state.formErrorTop){
+    form.appendChild(el("div", {class:"box danger", text:state.formError}));
+  }
+
+  form.appendChild(el("button", {
+    type:"submit",
+    class:"btn",
+    text:(selectedEv && selectedEv.isFull) ? "대기 신청하기" : "신청하기",
+    disabled:!selectedEv || held || selectedEv.voteState === "closed" || (needsRrn && !WEBCRYPTO_AVAILABLE)
+  }));
+  card.appendChild(form);
+
+  if(s.contactLink){
+    var qBox = el("div", {class:"box"});
+    qBox.appendChild(el("b", {text:"궁금한 점이 있으신가요?"}));
+    qBox.appendChild(el("div", {text:"오픈톡에 들어와서 질문해 주세요."}));
+    qBox.appendChild(el("b", {text:s.contactLink}));
+    card.appendChild(qBox);
+  }
+
+  return card;
+}
+
+/* Back from the confirm screen: the reason goes where the eye is, at the top. */
+function backToForm(reason){
+  state.formError = reason;
+  state.formErrorTop = true;
+  state.view = "form";
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderSignupConfirm(){
+  var selectedEv = getSelectedEvent();
+  if(!selectedEv){
+    state.view = "form";
+    return renderSignupForm();
+  }
+  var needsRrn = eventNeedsRrn(selectedEv);
+  var rrnDisplay = state.signupRetry && state.signupRetry.rrn
+    ? "(암호화 완료 · 다시 시도 준비됨)"
+    : (needsRrn ? maskRrnDigits(state.formDraft.rrnPlain) : "");
+
+  var card = el("div", {class:"m"});
+  card.appendChild(el("h3", {text:"입력하신 내용을 확인해 주세요"}));
+  card.appendChild(el("div", {
+    class:"g",
+    text:"이메일과 연락처에 오타가 없는지 한 번 더 확인하신 뒤 신청해 주세요."
+  }));
+
+  var evBox = el("div", {class:"box"});
+  evBox.appendChild(el("b", {text:formatKoreanDateFull(selectedEv.date) + " · " + selectedEv.title}));
+  if(selectedEv.isFull){
+    evBox.appendChild(el("div", {style:"margin-top:4px"}, [
+      el("span", {class:"tag w", text:"대기 신청"}),
+      document.createTextNode(" 정원이 마감되어 대기 신청으로 접수됩니다. 아직 입금하지 마세요.")
+    ]));
+  } else {
+    evBox.appendChild(el("div", {class:"g", style:"margin-top:3px", text:"참가비 " + formatMoney(selectedEv.fee)}));
+  }
+  card.appendChild(evBox);
+
+  var bigBox = el("div", {class:"box warn"});
+  bigBox.appendChild(el("div", {class:"g", text:"이메일"}));
+  bigBox.appendChild(el("div", {class:"review-big", text:state.formDraft.email.trim()}));
+  bigBox.appendChild(el("div", {class:"g", style:"margin-top:10px", text:"연락처"}));
+  bigBox.appendChild(el("div", {class:"review-big", text:state.formDraft.phone.trim()}));
+  card.appendChild(bigBox);
+
+  var otherBox = el("div", {class:"box"});
+  var dl = el("dl", {class:"kv"});
+  function addRow(k, v){ dl.appendChild(el("dt", {text:k})); dl.appendChild(el("dd", {text:v})); }
+  addRow("이름", state.formDraft.name.trim());
+  if(state.formDraft.depositorName.trim()){
+    addRow("입금자 이름", state.formDraft.depositorName.trim());
+  }
+  if(needsRrn){
+    addRow("주민번호", rrnDisplay);
+  }
+  addRow("주소", state.formDraft.address.trim());
+  addRow("팀명", state.formDraft.team.trim());
+  otherBox.appendChild(dl);
+  card.appendChild(otherBox);
+
+  if(state.formError){
+    card.appendChild(el("div", {class:"box danger", text:state.formError}));
+  }
+
+  function handleFinalSubmit(){
+    if(state.busy) return;
+    state.formError = "";
+    state.busy = true;
+    render();
+
+    var preparePromise;
+    if(state.signupRetry){
+      preparePromise = Promise.resolve(state.signupRetry);
+    } else {
+      var formPayload = {
+        eventId:selectedEv.id,
+        name:state.formDraft.name.trim(),
+        depositorName:state.formDraft.depositorName.trim(),
+        phone:state.formDraft.phone.trim(),
+        email:state.formDraft.email.trim(),
+        address:state.formDraft.address.trim(),
+        team:state.formDraft.team.trim(),
+        consent1:!!state.formDraft.consent1,
+        consent2:!!state.formDraft.consent2,
+        consent3:!!state.formDraft.consent3,
+        afterRefundConsent:!!state.formDraft.afterRefundConsent,
+        honeypot:""
+      };
+      var shownPayload = {
+        fee:Number(selectedEv.fee),
+        depositDeadline:selectedEv.depositDeadline || state.today,
+        refundLastDate:selectedEv.refundLastDate || "",
+        isWaitlist:!!selectedEv.isFull,
+        voteRound:Number(selectedEv.voteRound || 0),
+        voteProposedFee:selectedEv.voteState === "open" ? Number(selectedEv.voteProposedFee || 0) : null,
+        rrnKeyId:needsRrn ? selectedEv.rrn.keyId : ""
+      };
+      var reqId = makeRequestId();
+
+      if(needsRrn){
+        var rrnVal = validateRrnDigits(state.formDraft.rrnPlain);
+        if(!rrnVal.ok){
+          state.busy = false;
+          backToForm(rrnVal.error);
+          return;
+        }
+        var digitsToEncrypt = rrnVal.digits;
+        // Clear plaintext immediately once encryption starts (Section 12)
+        clearSignupRrnPlain();
+        rrnVal.digits = "";
+        preparePromise = encryptRrnForRequest(
+          selectedEv.id,
+          selectedEv.rrn.keyId,
+          selectedEv.rrn.pub,
+          reqId,
+          digitsToEncrypt
+        ).then(function(rrnObj){
+          digitsToEncrypt = "";
+          var pkg = {requestId:reqId, form:formPayload, shown:shownPayload, rrn:rrnObj};
+          state.signupRetry = pkg;
+          return pkg;
+        });
+      } else {
+        var pkg = {requestId:reqId, form:formPayload, shown:shownPayload, rrn:null};
+        state.signupRetry = pkg;
+        preparePromise = Promise.resolve(pkg);
+      }
+    }
+
+    preparePromise.then(function(pkg){
+      return callPublic("submitApplication", [pkg.requestId, pkg.form, pkg.shown, pkg.rrn]);
+    }).then(function(res){
+      state.busy = false;
+      if(!res.ok){
+        if(res.code === "changed"){
+          state.signupRetry = null;
+          clearSignupRrnPlain();
+          backToForm(errMsg(res) + " 바뀐 내용을 확인한 뒤 다시 신청해 주세요.");
+          loadPublicData("form");
+          return;
+        }
+        if(isRetryableCode(res.code) || res.transportError){
+          // Keep signupRetry (requestId + ciphertext) for retry
+          state.formError = errMsg(res);
+          render();
+          return;
+        }
+        // Non-retryable error (mismatch, invalid, looksRrn, notAllowed, already, held)
+        state.signupRetry = null;
+        clearSignupRrnPlain();
+        backToForm(errMsg(res));
+        return;
+      }
+
+      state.lastResult = res.data || {};
+      resetSignupDraft();
+      state.view = "result";
+      showToast(state.lastResult.isWaitlist ? "대기 신청이 접수되었습니다." : "신청이 접수되었습니다.");
+      render();
+      window.scrollTo({top:0, behavior:"smooth"});
+    }).catch(function(err){
+      state.busy = false;
+      state.signupRetry = null;
+      clearSignupRrnPlain();
+      backToForm((err && err.message) ? err.message : "다른 브라우저에서 열어 주세요.");
+    });
+  }
+
+  card.appendChild(el("button", {
+    type:"button",
+    class:"btn",
+    disabled:state.busy,
+    text:state.busy ? "신청을 저장하는 중..." : (state.signupRetry ? "다시 시도하기" : "이대로 신청하기"),
+    onClick:handleFinalSubmit
+  }));
+
+  card.appendChild(el("button", {
+    type:"button",
+    class:"btn secondary",
+    disabled:state.busy,
+    text:"고치기",
+    onClick:function(){
+      state.formError = "";
+      state.signupRetry = null;
+      state.view = "form";
+      render();
+    }
+  }));
+
+  return card;
+}
+
+function renderSignupResult(){
+  var r = state.lastResult || {};
+  var isWaitlist = !!(r.isWaitlist || r.status === "대기");
+  var mailWaiting = !!(r.mailWaiting || r.mailStatus === "대기" || r.signupMailFailed || r.mailStatus === "실패");
+
+  var card = el("div", {class:"m"});
+  card.appendChild(el("h3", {text:isWaitlist ? "대기 신청을 받았습니다" : "신청을 받았습니다"}));
+
+  if(isWaitlist){
+    var wlBox = el("div", {class:"box warn"});
+    wlBox.appendChild(el("b", {text:"대기 신청으로 접수되었습니다. 아직 입금하지 마세요."}));
+    wlBox.appendChild(el("div", {
+      style:"margin-top:4px",
+      text:"정원이 마감되어 대기 명단에 올라갔으며, 운영자가 승인하면 참가가 결정됩니다. 승인 시 입금 안내를 메일로 보내 드립니다."
+    }));
+    wlBox.appendChild(el("div", {
+      style:"margin-top:4px",
+      text:mailWaiting
+        ? "안내 메일이 아직 나가지 않았거나 대기 중입니다. 신청번호를 메모해 두시고, 나중에 신청 화면의 '내 신청 보기'에서 링크를 다시 받으실 수 있습니다."
+        : "같은 내용과 '내 신청 보기' 링크를 신청할 때 적은 메일로 보내 드렸습니다."
+    }));
+    card.appendChild(wlBox);
+  } else {
+    card.appendChild(el("div", {
+      class:mailWaiting ? "box warn" : "box ok",
+      text:mailWaiting
+        ? "신청은 저장되었으나 안내 메일이 아직 대기 중이거나 보내지 못했습니다. 아래 입금 안내를 꼭 복사해 두세요. 입금이 확인되면 참가가 확정됩니다."
+        : "입금이 확인되면 참가가 확정됩니다. 아래 입금 안내와 '내 신청 보기' 링크를 신청할 때 적은 메일로도 보내 드렸습니다."
+    }));
+  }
+
+  card.appendChild(el("h4", {text:"신청 내용"}));
+  var dl1 = el("dl", {class:"kv"});
+  function addKv(dl, k, v, bold){
+    dl.appendChild(el("dt", {text:k}));
+    var dd = el("dd");
+    dd.appendChild(bold ? el("b", {text:v}) : document.createTextNode(v));
+    dl.appendChild(dd);
+  }
+  addKv(dl1, "신청번호", r.id || "", false);
+  addKv(dl1, "행사", r.eventTitle || "", false);
+  addKv(dl1, "날짜", formatKoreanDate(r.date), false);
+  addKv(dl1, "팀명", r.team || "", false);
+  if(r.depositorName){
+    addKv(dl1, "입금자", r.depositorName, false);
+  }
+  addKv(dl1, "상태", r.status || "", true);
+  card.appendChild(dl1);
+
+  if(!isWaitlist && r.status === "입금 대기" && r.account){
+    card.appendChild(el("h4", {text:"입금 안내"}));
+    var payBox = el("div", {class:"box"});
+    var dl2 = el("dl", {class:"kv"});
+    addKv(dl2, "참가비", formatMoney(r.fee), false);
+    addKv(dl2, "계좌", (r.bank || "") + " " + (r.account || ""), false);
+    addKv(dl2, "예금주", r.holder || "", false);
+    addKv(dl2, "기한", r.dueText || (r.depositDeadline ? formatKoreanDateFull(r.depositDeadline) + "까지" : ""), false);
+    payBox.appendChild(dl2);
+
+    var copyText = buildDepositCopyText(r);
+    var fallbackBox = el("div", {style:"display:none;margin-top:8px"});
+    fallbackBox.appendChild(el("div", {
+      class:"g",
+      style:"margin-bottom:4px",
+      text:"자동 복사가 막혀 있습니다. 아래 내용을 직접 선택해 복사해 주세요."
+    }));
+    var fallbackTa = el("textarea", {
+      class:"f mono",
+      rows:"8",
+      readonly:true,
+      value:copyText,
+      onClick:function(){ this.select(); }
+    });
+    fallbackBox.appendChild(fallbackTa);
+
+    function revealFallback(){
+      fallbackBox.style.display = "block";
+      fallbackTa.focus();
+      fallbackTa.select();
+      showToast("자동 복사가 막혀 있습니다. 아래 상자에서 직접 복사해 주세요.");
+    }
+
+    var copyRow = el("div", {class:"bs"});
+    copyRow.appendChild(el("button", {
+      type:"button",
+      class:"b s",
+      text:"입금 안내 복사",
+      onClick:function(){
+        if(navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+          navigator.clipboard.writeText(copyText).then(function(){
+            showToast("입금 안내를 복사했습니다.");
+          }).catch(function(){
+            if(execCommandCopy(copyText)) showToast("입금 안내를 복사했습니다.");
+            else revealFallback();
+          });
+        } else if(execCommandCopy(copyText)){
+          showToast("입금 안내를 복사했습니다.");
+        } else {
+          revealFallback();
+        }
+      }
+    }));
+    payBox.appendChild(copyRow);
+    payBox.appendChild(fallbackBox);
+    card.appendChild(payBox);
+  }
+
+  card.appendChild(el("h4", {text:"취소·환불"}));
+  var refDiv = el("div", {class:"g"});
+  if(isWaitlist){
+    refDiv.appendChild(el("div", {text:"대기 신청 상태에서는 아직 입금 전이므로 언제든 '내 신청 보기'에서 취소하실 수 있습니다."}));
+    if(r.isAfterRefundDeadline){
+      refDiv.appendChild(el("div", {class:"r", style:"margin-top:3px;font-weight:600", text:"단, 환불 가능 기간이 지난 행사이므로 운영자 승인 후에는 취소하거나 환불받을 수 없습니다. 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다."}));
+    } else if(r.refundLastDate){
+      refDiv.appendChild(el("div", {style:"margin-top:3px", text:"운영자 승인 후에는 " + formatRefundDaysText(r.refundDays) + "(" + formatKoreanDateShort(r.refundLastDate) + ")까지 환불됩니다."}));
+    }
+  } else if(r.isAfterRefundDeadline){
+    refDiv.appendChild(el("div", {class:"r", style:"font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다. 단, 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다."}));
+  } else if(r.refundLastDate){
+    refDiv.appendChild(el("div", {text:formatRefundDaysText(r.refundDays) + "까지 환불됩니다. (" + formatKoreanDateShort(r.date) + " 행사는 " + formatKoreanDateShort(r.refundLastDate) + "까지)"}));
+  }
+  card.appendChild(refDiv);
+
+  if(r.contactLink){
+    card.appendChild(el("h4", {text:"문의"}));
+    var contactDiv = el("div", {class:"g"});
+    contactDiv.appendChild(el("div", {text:"궁금한 점은 오픈톡에 들어와서 질문해 주세요."}));
+    contactDiv.appendChild(el("b", {text:r.contactLink}));
+    card.appendChild(contactDiv);
+  }
+
+  if(r.voteOpen && (r.voteToken || r.mineToken)){
+    var voteNotice = el("div", {class:"box ok", style:"margin-top:12px"});
+    voteNotice.appendChild(el("b", {text:"참가비 올리기 투표 진행 중"}));
+    voteNotice.appendChild(el("div", {
+      style:"margin-top:3px",
+      text:"참가비를 " + formatMoney(r.voteProposedFee) + "으로 올릴지 투표 중입니다. (마감: " + formatVoteDeadlineKorean(r.voteDeadline) + ")"
+    }));
+    card.appendChild(voteNotice);
+    card.appendChild(el("button", {
+      type:"button",
+      class:"btn",
+      text:"참가비 투표하러 가기",
+      onClick:function(){
+        state.returnToMine = false;
+        openPersonalView("vote", r.id, r.voteToken || r.mineToken);
+      }
+    }));
+  }
+
+  if(r.mineToken){
+    card.appendChild(el("button", {
+      type:"button",
+      class:r.voteOpen ? "btn secondary" : "btn",
+      text:"내 신청 보기",
+      onClick:function(){
+        openPersonalView("mine", r.id, r.mineToken);
+      }
+    }));
+  }
+
+  card.appendChild(el("button", {
+    type:"button",
+    class:"btn secondary",
+    text:"신청 화면으로 돌아가기",
+    onClick:function(){ loadPublicData(); }
+  }));
+  return card;
+}
+
+function renderMineLookupView(){
+  var card = el("div", {class:"m"});
+  card.appendChild(el("h3", {text:"내 신청 보기"}));
+  card.appendChild(el("div", {
+    class:"g",
+    text:"신청할 때 적은 이름과 이메일을 입력하시면 새 링크를 메일로 보내 드립니다."
+  }));
+
+  var nameInp = el("input", {
+    type:"text", class:"f", placeholder:"예: 김체험", maxlength:40,
+    value:state.mineLookupDraft.name,
+    onInput:function(e){ state.mineLookupDraft.name = e.target.value; }
+  });
+  var emailInp = el("input", {
+    type:"email", class:"f", placeholder:"예: sample@example.com", maxlength:100,
+    value:state.mineLookupDraft.email,
+    onInput:function(e){ state.mineLookupDraft.email = e.target.value; }
+  });
+
+  var form = el("form", {
+    style:"margin-top:8px",
+    onSubmit:function(e){
+      e.preventDefault();
+      if(state.mineLookupBusy) return;
+      var n = nameInp.value.trim();
+      var em = emailInp.value.trim();
+      state.mineLookupError = "";
+      state.mineLookupMsg = "";
+      if(!n || !em){
+        state.mineLookupError = "이름과 이메일을 모두 입력해 주세요.";
+        render();
+        return;
+      }
+      state.mineLookupBusy = true;
+      render();
+      callPublic("requestMineLink", [n, em]).then(function(res){
+        state.mineLookupBusy = false;
+        if(!res.ok){
+          state.mineLookupError = errMsg(res);
+        } else {
+          state.mineLookupMsg = (res.data && res.data.message) ||
+            "입력하신 내용이 맞으면 신청할 때 적은 메일로 링크를 보내 드립니다. 메일이 몇 분 늦게 올 수 있습니다.";
+        }
+        render();
+      });
+    }
+  });
+  var f1 = el("div", {class:"field"});
+  f1.appendChild(el("label", {text:"이름"}));
+  f1.appendChild(nameInp);
+  var f2 = el("div", {class:"field"});
+  f2.appendChild(el("label", {text:"이메일"}));
+  f2.appendChild(emailInp);
+  form.appendChild(f1);
+  form.appendChild(f2);
+  if(state.mineLookupError){
+    form.appendChild(el("div", {class:"box danger", text:state.mineLookupError}));
+  }
+  form.appendChild(el("button", {
+    type:"submit",
+    class:"btn",
+    disabled:state.mineLookupBusy,
+    text:state.mineLookupBusy ? "확인하는 중입니다..." : "메일로 링크 받기"
+  }));
+  card.appendChild(form);
+
+  if(state.mineLookupMsg){
+    card.appendChild(el("div", {class:"box ok", text:state.mineLookupMsg}));
+  }
+
+  card.appendChild(el("button", {
+    type:"button",
+    class:"btn secondary",
+    disabled:state.mineLookupBusy,
+    text:"신청 화면으로 돌아가기",
+    onClick:function(){
+      state.mineLookupMsg = "";
+      state.mineLookupError = "";
+      loadPublicData();
+    }
+  }));
+  return card;
+}
+
+function renderRefundAccountSection(info){
+  var box = el("div", {class:"p", style:"margin-top:12px"});
+  box.appendChild(el("b", {text:"환불 계좌"}));
+  var refundAmount = info.refundAmount !== undefined ? Number(info.refundAmount) : Number(info.paidAmount || 0);
+  box.appendChild(el("div", {
+    class:"g",
+    style:"margin-top:3px",
+    text:"환불 예정 금액(" + formatMoney(refundAmount) + ")을 받으실 계좌입니다. 환불이 끝나면 계좌 정보는 바로 지워집니다."
+  }));
+
+  var stored = !!info.refundAccountStored || !!info.refundAccount;
+  var locked = !!info.refundAccountLocked;
+
+  if(stored && info.refundAccount){
+    var acc = info.refundAccount;
+    var accLine = (acc.bank || "") + " " + (acc.accountMasked || acc.account || "") + " (" + (acc.holderMasked || acc.holder || "") + ")";
+    box.appendChild(el("div", {class:"box", text:"저장된 환불 계좌: " + accLine}));
+  }
+
+  if(locked){
+    box.appendChild(el("div", {
+      class:"box warn",
+      text:"운영자가 환불 계좌를 확인하고 송금 준비 중이라 지금은 계좌를 바꿀 수 없습니다."
+    }));
+    return box;
+  }
+
+  if(stored && !state.mineRefundEditMode){
+    var editBtnRow = el("div", {class:"bs"});
+    editBtnRow.appendChild(el("button", {
+      type:"button",
+      class:"b sm",
+      text:"환불 계좌 바꾸기",
+      onClick:function(){
+        state.mineRefundEditMode = true;
+        state.mineRefundError = "";
+        state.mineRefundCodeMsg = "";
+        render();
+      }
+    }));
+    box.appendChild(editBtnRow);
+    return box;
+  }
+
+  var rBank = el("input", {
+    type:"text", class:"f", maxlength:30, placeholder:"예: 예시은행",
+    value:state.mineRefundDraft.bank,
+    onInput:function(e){ state.mineRefundDraft.bank = e.target.value; }
+  });
+  var rAcct = el("input", {
+    type:"text", class:"f", maxlength:35, placeholder:"예: 000-0000-0000",
+    value:state.mineRefundDraft.account,
+    onInput:function(e){ state.mineRefundDraft.account = e.target.value; }
+  });
+  var rHold = el("input", {
+    type:"text", class:"f", maxlength:40, placeholder:"예: 홍길동",
+    value:state.mineRefundDraft.holder,
+    onInput:function(e){ state.mineRefundDraft.holder = e.target.value; }
+  });
+  var rCode = el("input", {
+    type:"text", class:"f mono", inputmode:"numeric", autocomplete:"one-time-code", maxlength:6, placeholder:"메일로 받은 6자리 숫자",
+    value:state.mineRefundDraft.code,
+    onInput:function(e){ state.mineRefundDraft.code = e.target.value; }
+  });
+
+  if(stored){
+    var codeRow = el("div", {class:"bs", style:"margin-top:8px"});
+    codeRow.appendChild(el("button", {
+      type:"button",
+      class:"b sm",
+      disabled:state.busy,
+      text:"인증번호 메일로 받기",
+      onClick:function(){
+        if(state.busy) return;
+        state.busy = true;
+        state.mineRefundError = "";
+        render();
+        callPublic("requestRefundCode", [state.activeId, state.activeToken]).then(function(res){
+          state.busy = false;
+          if(!res.ok){
+            state.mineRefundError = errMsg(res);
+          } else {
+            state.mineRefundCodeMsg = (res.data && res.data.message) || "신청할 때 적은 메일로 6자리 인증번호를 보내 드렸습니다. (10분 안에 입력해 주세요)";
+          }
+          render();
+        });
+      }
+    }));
+    box.appendChild(codeRow);
+    if(state.mineRefundCodeMsg){
+      box.appendChild(el("div", {class:"box ok", text:state.mineRefundCodeMsg}));
+    }
+  }
+
+  var rForm = el("form", {
+    style:"margin-top:6px",
+    onSubmit:function(e){
+      e.preventDefault();
+      if(state.busy) return;
+      state.mineRefundError = "";
+      var check = validateRefundAccount({bank:rBank.value, account:rAcct.value, holder:rHold.value});
+      if(!check.ok){
+        state.mineRefundError = check.error;
+        render();
+        return;
+      }
+      var codeVal = stored ? String(rCode.value || "").trim() : "";
+      if(stored && !/^\d{6}$/.test(codeVal)){
+        state.mineRefundError = "메일로 받은 6자리 인증번호를 입력해 주세요.";
+        render();
+        return;
+      }
+      var fp = JSON.stringify([state.activeId, check.cleaned, codeVal]);
+      var reqId = getOrCreateRequestId("saveRefundAccount", fp);
+      state.busy = true;
+      render();
+      callPublic("saveRefundAccount", [reqId, state.activeId, state.activeToken, check.cleaned, codeVal]).then(function(res){
+        state.busy = false;
+        if(!res.ok){
+          if(!isRetryableCode(res.code) && !res.transportError){
+            clearRequestSlot("saveRefundAccount");
+          }
+          state.mineRefundError = errMsg(res);
+          render();
+          return;
+        }
+        clearRequestSlot("saveRefundAccount");
+        state.mineRefundEditMode = false;
+        state.mineRefundCodeMsg = "";
+        showToast("환불 계좌를 저장했습니다. 환불이 끝나면 바로 지워집니다.");
+        openPersonalView("mine", state.activeId, state.activeToken);
+      });
+    }
+  });
+
+  [["은행", rBank],["계좌번호", rAcct],["예금주", rHold]].forEach(function(pair){
+    var fw = el("div", {class:"field"});
+    fw.appendChild(el("label", {text:pair[0]}));
+    fw.appendChild(pair[1]);
+    rForm.appendChild(fw);
+  });
+  if(stored){
+    var cf = el("div", {class:"field"});
+    cf.appendChild(el("label", {text:"인증번호 (6자리)"}));
+    cf.appendChild(rCode);
+    rForm.appendChild(cf);
+  }
+  if(state.mineRefundError){
+    rForm.appendChild(el("div", {class:"box danger", text:state.mineRefundError}));
+  }
+  var btnRow = el("div", {class:"bs"});
+  btnRow.appendChild(el("button", {
+    type:"submit",
+    class:"b s",
+    disabled:state.busy,
+    text:state.busy ? "저장하는 중..." : (stored ? "환불 계좌 바꾸기" : "환불 계좌 저장하기")
+  }));
+  if(stored){
+    btnRow.appendChild(el("button", {
+      type:"button",
+      class:"b",
+      disabled:state.busy,
+      text:"취소",
+      onClick:function(){
+        state.mineRefundEditMode = false;
+        state.mineRefundError = "";
+        render();
+      }
+    }));
+  }
+  rForm.appendChild(btnRow);
+  box.appendChild(rForm);
+  return box;
+}
+
+function renderMineRrnSection(info){
+  if(info.rrn === "stored"){
+    return el("div", {
+      class:"box ok",
+      style:"margin-top:12px",
+      text:"주민등록번호를 이미 제출하셨습니다. 암호화되어 보관 중이며 다시 보거나 고칠 수 없습니다."
+    });
+  }
+  if(!info.rrn || typeof info.rrn !== "object" || !info.rrn.keyId || !info.rrn.pub){
+    return null;
+  }
+
+  var insurerLabel = getInsurerLabel(info.insurerName);
+  var box = el("div", {class:"p", style:"margin-top:12px"});
+  box.appendChild(el("b", {text:"보험(공제)용 주민등록번호 입력"}));
+
+  if(!WEBCRYPTO_AVAILABLE){
+    box.appendChild(el("div", {class:"box danger", text:"다른 브라우저에서 열어 주세요."}));
+    return box;
+  }
+
+  var rrnInp = el("input", {
+    type:"text",
+    class:"f mono",
+    inputmode:"numeric",
+    autocomplete:"off",
+    autocorrect:"off",
+    autocapitalize:"off",
+    spellcheck:"false",
+    maxlength:14,
+    placeholder:"숫자 13자리"
+  });
+  var consentChk = el("input", {
+    type:"checkbox",
+    checked:state.mineRrnConsent,
+    onChange:function(e){ state.mineRrnConsent = e.target.checked; }
+  });
+
+  if(state.mineRrnRetry){
+    box.appendChild(el("div", {
+      class:"box warn",
+      text:"이미 브라우저에서 암호화된 값이 준비되어 있습니다. 다시 눌러 제출해 주세요."
+    }));
+  }
+
+  // Shown in place: drawing the section again would throw away the number just typed
+  var rrnErrBox = el("div", {class:"box danger", style:state.mineRrnError ? "" : "display:none", text:state.mineRrnError || ""});
+  function showRrnError(text){
+    state.mineRrnError = text;
+    rrnErrBox.textContent = text;
+    rrnErrBox.style.display = "";
+  }
+
+  var rrnForm = el("form", {
+    style:"margin-top:6px",
+    onSubmit:function(e){
+      e.preventDefault();
+      if(state.busy) return;
+      state.mineRrnError = "";
+
+      var prep;
+      if(state.mineRrnRetry){
+        prep = Promise.resolve(state.mineRrnRetry);
+      } else {
+        var check = validateRrnDigits(rrnInp.value);
+        if(!check.ok){
+          showRrnError(check.error);
+          return;
+        }
+        if(!state.mineRrnConsent){
+          showRrnError("주민등록번호 수집·이용 동의에 체크해 주세요.");
+          return;
+        }
+        var reqId = makeRequestId();
+        var digitsToEnc = check.digits;
+        rrnInp.value = "";
+        check.digits = "";
+        prep = encryptRrnForRequest(info.eventId, info.rrn.keyId, info.rrn.pub, reqId, digitsToEnc).then(function(rrnObj){
+          digitsToEnc = "";
+          var pkg = {requestId:reqId, rrn:rrnObj};
+          state.mineRrnRetry = pkg;
+          return pkg;
+        });
+      }
+
+      state.busy = true;
+      render();
+      prep.then(function(pkg){
+        return callPublic("submitRrn", [pkg.requestId, state.activeId, state.activeToken, pkg.rrn]);
+      }).then(function(res){
+        state.busy = false;
+        if(!res.ok){
+          if(!isRetryableCode(res.code) && !res.transportError){
+            state.mineRrnRetry = null;
+          }
+          state.mineRrnError = errMsg(res);
+          render();
+          return;
+        }
+        state.mineRrnRetry = null;
+        state.mineRrnConsent = false;
+        showToast("주민등록번호를 암호화하여 제출했습니다.");
+        openPersonalView("mine", state.activeId, state.activeToken);
+      }).catch(function(err){
+        state.busy = false;
+        state.mineRrnRetry = null;
+        state.mineRrnError = (err && err.message) ? err.message : "다른 브라우저에서 열어 주세요.";
+        render();
+      });
+    }
+  });
+
+  if(!state.mineRrnRetry){
+    var fw = el("div", {class:"field"});
+    fw.appendChild(el("label", {text:"주민등록번호 (숫자 13자리)"}));
+    fw.appendChild(rrnInp);
+    rrnForm.appendChild(fw);
+
+    var cBox = el("div", {class:"box"});
+    cBox.appendChild(el("div", {
+      text:"주민등록번호 수집·이용 동의 (필수) · 보험(공제) 가입을 위해 " + insurerLabel + "에 전달하는 데만 쓰고, 가입이 끝나면 바로 지웁니다."
+    }));
+    var cl = el("label", {class:"consent-label"});
+    cl.appendChild(consentChk);
+    cl.appendChild(document.createTextNode("동의합니다"));
+    cBox.appendChild(cl);
+    rrnForm.appendChild(cBox);
+  }
+
+  rrnForm.appendChild(rrnErrBox);
+
+  rrnForm.appendChild(el("button", {
+    type:"submit",
+    class:"btn",
+    disabled:state.busy,
+    text:state.busy ? "암호화해서 저장하는 중..." : (state.mineRrnRetry ? "다시 제출하기" : "암호화해서 제출하기")
+  }));
+  box.appendChild(rrnForm);
+  return box;
+}
+
+function renderMineView(){
+  var card = el("div", {class:"m"});
+  card.appendChild(el("h3", {text:"내 신청 보기"}));
+  if(state.mineNotice) card.appendChild(el("div", {class:"box danger", text:state.mineNotice}));
+  // Saving and mailing take some seconds
+  if(state.busy) card.appendChild(el("div", {class:"box", role:"status", text:"처리하는 중입니다. 화면을 닫지 말고 잠시만 기다려 주세요."}));
+
+  if(state.viewLoading){
+    card.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"신청 정보를 확인하는 중입니다..."}));
+    return card;
+  }
+  if(state.viewError){
+    card.appendChild(el("div", {class:"box danger", text:state.viewError}));
+    card.appendChild(el("button", {
+      type:"button",
+      class:"btn secondary",
+      text:"신청 화면으로 돌아가기",
+      onClick:function(){ loadPublicData(); }
+    }));
+    return card;
+  }
+
+  var info = state.mineData || {};
+  var reduced = !!(info.expiredReducedView || info.reduced);
+
+  var topRow = el("div", {class:"t", style:"margin-top:6px;margin-bottom:6px"});
+  topRow.appendChild(el("b", {text:formatKoreanDateFull(info.eventDate) + " · " + (info.eventTitle || "")}));
+  var statusTags = el("div", {class:"tags-row"});
+  statusTags.appendChild(el("span", {class:statusTagClass(info.status), text:info.status || ""}));
+  if(!reduced && info.status === "입금 확인" && Number(info.amountDue || 0) > 0){
+    statusTags.appendChild(el("span", {class:"tag w", text:"추가 입금 대기 " + formatMoney(info.amountDue)}));
+  }
+  topRow.appendChild(statusTags);
+  card.appendChild(topRow);
+
+  // Reduced view for expired link with 환불 필요 (Section 6)
+  if(reduced){
+    var refundAmt = info.refundAmount !== undefined ? Number(info.refundAmount) : Number(info.paidAmount || 0);
+    card.appendChild(el("div", {
+      class:"box warn",
+      text:"행사 종료 후 기간이 지나 환불 계좌 확인과 입력만 이용하실 수 있습니다."
+    }));
+    var redBox = el("div", {class:"box"});
+    var rdl = el("dl", {class:"kv"});
+    rdl.appendChild(el("dt", {text:"신청번호"})); rdl.appendChild(el("dd", {text:info.id || ""}));
+    rdl.appendChild(el("dt", {text:"상태"})); rdl.appendChild(el("dd", {}, [el("b", {text:info.status || "환불 필요"})]));
+    rdl.appendChild(el("dt", {text:"환불 금액"})); rdl.appendChild(el("dd", {}, [el("b", {text:formatMoney(refundAmt)})]));
+    redBox.appendChild(rdl);
+    card.appendChild(redBox);
+    if(info.status === "환불 필요"){
+      card.appendChild(renderRefundAccountSection(info));
+    }
+    if(info.contactLink){
+      var oc = el("div", {class:"box", style:"margin-top:12px"});
+      oc.appendChild(el("div", {text:"궁금하신 점은 오픈카톡에 들어와서 이야기해 주세요."}));
+      oc.appendChild(el("b", {text:info.contactLink}));
+      card.appendChild(oc);
+    }
+    return card;
+  }
+
+  if(info.eventStatus === "취소"){
+    card.appendChild(el("div", {class:"box danger", text:"이 행사는 취소되었습니다."}));
+  } else if(info.isWaitlist || info.status === "대기"){
+    card.appendChild(el("div", {
+      class:"box warn",
+      text:"대기 신청 상태입니다. 운영자가 승인하면 참가가 결정되며, 승인 전까지 아직 입금하지 마세요. 대기 상태에서는 언제든 취소하실 수 있습니다."
+    }));
+  }
+
+  if(info.voteOpen){
+    var vBanner = el("div", {class:"box warn"});
+    vBanner.appendChild(el("b", {text:"참가비 올리기 투표 진행 중"}));
+    vBanner.appendChild(el("div", {
+      style:"margin-top:3px",
+      text:"올릴 참가비 " + formatMoney(info.voteProposedFee) + " · 마감 " + formatVoteDeadlineKorean(info.voteDeadline)
+    }));
+    vBanner.appendChild(el("button", {
+      type:"button",
+      class:"btn",
+      style:"margin-top:8px",
+      text:"참가비 투표하러 가기",
+      onClick:function(){
+        state.returnToMine = true;
+        openPersonalView("vote", state.activeId, state.activeToken);
+      }
+    }));
+    card.appendChild(vBanner);
+  }
+
+  var appliedFee = info.appliedFee !== undefined ? Number(info.appliedFee) : Number(info.fee || 0);
+  var paidAmount = Number(info.paidAmount || 0);
+  var amountDue = Number(info.amountDue || 0);
+  var isWaitlist = !!(info.isWaitlist || info.status === "대기");
+  var isActive = !!(info.isActive || info.status === "입금 대기" || info.status === "입금 확인");
+
+  var infoBox = el("div", {class:"box"});
+  var dl = el("dl", {class:"kv"});
+  function addRow(k, v, bold){
+    dl.appendChild(el("dt", {text:k}));
+    var dd = el("dd");
+    dd.appendChild(bold ? el("b", {text:v}) : document.createTextNode(v));
+    dl.appendChild(dd);
+  }
+  addRow("신청번호", info.id || "", false);
+  addRow("행사", info.eventTitle || "", false);
+  addRow("행사 날", formatKoreanDateFull(info.eventDate), false);
+  addRow("상태", info.status || "", true);
+  addRow("팀명", info.team || "", false);
+  addRow("이름", info.name || "", false);
+  if(info.depositorName) addRow("입금자", info.depositorName, false);
+  addRow("연락처", info.phone || "", false);
+  addRow("이메일", info.email || "", false);
+  addRow("주소", info.address || "", false);
+  addRow("참가비", isWaitlist ? (formatMoney(appliedFee) + " (승인 시 적용)") : formatMoney(appliedFee), false);
+  addRow("입금한 금액", formatMoney(paidAmount), false);
+  addRow("남은 금액", isWaitlist ? "승인 후 안내 (아직 입금하지 마세요)" : formatMoney(amountDue), amountDue > 0);
+  if(info.refundLastDate){
+    addRow("환불 마감일", formatKoreanDateFull(info.refundLastDate) + " (" + formatRefundDaysText(info.refundDays) + ")", false);
+  }
+  infoBox.appendChild(dl);
+  card.appendChild(infoBox);
+
+  if(info.showBankDetails && info.account){
+    var bankBox = el("div", {class:"box ok"});
+    bankBox.appendChild(el("b", {text:"입금 계좌 안내"}));
+    var bdl = el("dl", {class:"kv", style:"margin-top:6px"});
+    function bRow(k, v){ bdl.appendChild(el("dt", {text:k})); bdl.appendChild(el("dd", {text:v})); }
+    bRow("입금할 금액", formatMoney(amountDue));
+    bRow("은행", info.bank || "");
+    bRow("계좌번호", info.account || "");
+    bRow("예금주", info.holder || "");
+    bRow("입금 기한", info.dueText || (info.depositDeadline ? formatKoreanDateFull(info.depositDeadline) + "까지" : ""));
+    bankBox.appendChild(bdl);
+    card.appendChild(bankBox);
+  }
+
+  // Parking page of the resort: the server sends it only to confirmed participants
+  if(info.parkingLink && /^https:\/\//.test(info.parkingLink)){
+    var parkBox = el("div", {class:"box ok"});
+    parkBox.appendChild(el("b", {text:"주차 등록"}));
+    parkBox.appendChild(el("div", {
+      style:"margin-top:3px",
+      text:"차량번호를 미리 등록해 주세요. 등록하지 않으면 주차요금이 나올 수 있습니다. 날짜 칸에는 오늘 날짜가 들어 있으니 행사 날(" + formatKoreanDateFull(info.eventDate) + ")에 맞게 바꿔 주세요."
+    }));
+    parkBox.appendChild(el("a", {
+      class:"btn",
+      style:"display:block;margin-top:8px;text-align:center;text-decoration:none;box-sizing:border-box",
+      href:info.parkingLink,
+      target:"_blank",
+      rel:"noopener noreferrer",
+      text:"주차 등록하러 가기"
+    }));
+    card.appendChild(parkBox);
+  }
+
+  // Resident number section inside 내 신청 보기 (Section 12)
+  var rrnNode = renderMineRrnSection(info);
+  if(rrnNode) card.appendChild(rrnNode);
+
+  // Lock notices
+  if(info.eventStatus !== "취소"){
+    if(isActive && info.isEventDayOrAfter){
+      card.appendChild(el("div", {
+        class:"box warn",
+        text:"환불 가능 기간이 지나 취소하거나 환불받을 수 없습니다.\n행사 날이 되어 신청 내용을 고칠 수 없습니다. 급한 일은 오픈카톡으로 알려 주세요."
+      }));
+    } else if(isActive && info.isAfterRefundDeadline){
+      card.appendChild(el("div", {
+        class:"box warn",
+        text:"환불 가능 기간이 지나 취소하거나 환불받을 수 없습니다. 신청 내용은 행사 전날까지 고칠 수 있습니다."
+      }));
+    } else if(isWaitlist && info.isEventDayOrAfter){
+      card.appendChild(el("div", {
+        class:"box warn",
+        text:"대기 신청은 언제든 취소하실 수 있습니다.\n행사 날이 되어 신청 내용을 고칠 수 없습니다. 급한 일은 오픈카톡으로 알려 주세요."
+      }));
+    }
+  }
+
+  if(info.needsRefundAccount || info.status === "환불 필요"){
+    card.appendChild(renderRefundAccountSection(info));
+  }
+
+  if(info.canEdit && state.mineEditMode){
+    var editPanel = el("div", {class:"p", style:"margin-top:12px"});
+    editPanel.appendChild(el("b", {text:"신청 내용 고치기"}));
+    editPanel.appendChild(el("div", {
+      class:"box warn",
+      text:"이메일이나 연락처를 잘못 적으시면 입금 안내와 행사 안내를 받으실 수 없습니다."
+    }));
+    editPanel.appendChild(el("div", {
+      class:"g",
+      style:"margin-top:6px",
+      text:"이메일(" + (info.email || "") + "), 행사 날짜(" + formatKoreanDate(info.eventDate) + "), 참가비(" + formatMoney(appliedFee) + ")는 여기서 고칠 수 없습니다. 변경이 필요하시면 오픈카톡으로 문의해 주세요."
+    }));
+
+    if(!state.mineEditDraft){
+      state.mineEditDraft = {
+        name:info.name || "",
+        phone:info.phone || "",
+        address:info.address || "",
+        team:info.team || "",
+        depositorName:info.depositorName || ""
+      };
+    }
+    var md = state.mineEditDraft;
+    var eName = el("input", {type:"text", class:"f", maxlength:40, value:md.name, onInput:function(e){ md.name = e.target.value; }});
+    var ePhone = el("input", {type:"tel", class:"f", maxlength:20, value:md.phone, onInput:function(e){ md.phone = e.target.value; }});
+    var eAddr = el("input", {type:"text", class:"f", maxlength:120, value:md.address, onInput:function(e){ md.address = e.target.value; }});
+    var eTeam = el("input", {type:"text", class:"f", maxlength:40, value:md.team, onInput:function(e){ md.team = e.target.value; }});
+    var eDep = el("input", {type:"text", class:"f", maxlength:40, value:md.depositorName, placeholder:"신청자와 같으면 비워 두세요", disabled:!info.canEditDepositor, onInput:function(e){ md.depositorName = e.target.value; }});
+
+    var eForm = el("form", {
+      onSubmit:function(e){
+        e.preventDefault();
+        if(state.busy) return;
+        state.mineFormError = "";
+        var check = validateApplicantDetails({
+          name:eName.value,
+          phone:ePhone.value,
+          address:eAddr.value,
+          team:eTeam.value,
+          depositorName:info.canEditDepositor ? eDep.value : ""
+        }, false);
+        if(!check.ok){
+          state.mineFormError = check.error;
+          render();
+          return;
+        }
+        // Only send allowed fields (Section 6: depositorName only until deposit is confirmed)
+        var formToSend = {
+          name:check.cleaned.name,
+          phone:check.cleaned.phone,
+          address:check.cleaned.address,
+          team:check.cleaned.team
+        };
+        if(info.canEditDepositor){
+          formToSend.depositorName = check.cleaned.depositorName;
+        }
+        var fp = JSON.stringify([state.activeId, formToSend]);
+        var reqId = getOrCreateRequestId("updateMine", fp);
+        state.busy = true;
+        render();
+        callPublic("updateMine", [reqId, state.activeId, state.activeToken, formToSend]).then(function(res){
+          state.busy = false;
+          if(!res.ok){
+            if(!isRetryableCode(res.code) && !res.transportError) clearRequestSlot("updateMine");
+            state.mineFormError = errMsg(res);
+            render();
+            return;
+          }
+          clearRequestSlot("updateMine");
+          state.mineEditMode = false;
+          showToast("신청 내용을 고쳤습니다.");
+          openPersonalView("mine", state.activeId, state.activeToken);
+        });
+      }
+    });
+
+    function addEditField(lbl, inp){
+      var fw = el("div", {class:"field"});
+      fw.appendChild(el("label", {text:lbl}));
+      fw.appendChild(inp);
+      eForm.appendChild(fw);
+    }
+    addEditField("이름 *", eName);
+    addEditField("연락처 *", ePhone);
+    addEditField("주소 *", eAddr);
+    addEditField("팀명 *", eTeam);
+    addEditField(info.canEditDepositor ? "입금자 이름 (신청자와 다를 때만)" : "입금자 이름 (입금 확인 후 변경 불가)", eDep);
+
+    if(state.mineFormError){
+      eForm.appendChild(el("div", {class:"box danger", text:state.mineFormError}));
+    }
+
+    var eBtns = el("div", {class:"bs"});
+    eBtns.appendChild(el("button", {type:"submit", class:"b s", disabled:state.busy, text:state.busy ? "저장하는 중..." : "저장하기"}));
+    eBtns.appendChild(el("button", {
+      type:"button",
+      class:"b",
+      disabled:state.busy,
+      text:"취소",
+      onClick:function(){ state.mineEditMode = false; state.mineEditDraft = null; state.mineFormError = ""; render(); }
+    }));
+    eForm.appendChild(eBtns);
+    editPanel.appendChild(eForm);
+    card.appendChild(editPanel);
+  }
+
+  var actRow = el("div", {class:"bs", style:"margin-top:12px"});
+  if(info.canEdit && !state.mineEditMode){
+    actRow.appendChild(el("button", {
+      type:"button",
+      class:"b s",
+      text:"신청 내용 고치기",
+      onClick:function(){ state.mineEditMode = true; state.mineFormError = ""; render(); }
+    }));
+  }
+  if(info.canCancel){
+    actRow.appendChild(el("button", {
+      type:"button",
+      class:"b r",
+      disabled:state.busy,
+      text:state.busy ? "처리하는 중..." : "신청 취소하기",
+      onClick:function(e){
+        if(state.busy) return;
+        // What this screen shows goes along; the server cancels only if it is still so
+        var refundAmt = Number(info.refundAmount || 0);
+        var shown = {status:info.status, amount:refundAmt};
+        var isPaid = refundAmt > 0;
+        var showCancelFailure = function(res){
+          if(!isRetryableCode(res.code) && !res.transportError) clearRequestSlot("cancelMine");
+          if(res.code === "changed" && res.data){
+            openPersonalView("mine", state.activeId, state.activeToken);
+            state.mineNotice = "그사이 입금 상태가 바뀌어 아직 취소하지 않았습니다. 지금 취소하면 환불 예정 금액은 " + formatMoney(res.data.amount) + "입니다. 확인하고 다시 눌러 주세요.";
+            render();
+            window.scrollTo(0, 0);
+            return;
+          }
+          showToast(errMsg(res));
+          render();
+        };
+        var rrnHint = info.rrn === "stored" ? "\n제출된 주민번호 암호문도 함께 삭제됩니다." : "";
+        if(isPaid){
+          var cBank = el("input", {type:"text", class:"f", maxlength:30, placeholder:"예: 예시은행"});
+          var cAcct = el("input", {type:"text", class:"f", maxlength:35, placeholder:"예: 000-0000-0000"});
+          var cHold = el("input", {type:"text", class:"f", maxlength:40, placeholder:"예: 홍길동"});
+          var cErr = el("div", {class:"r", style:"font-size:12.5px;margin-top:6px"});
+          var extra = el("div", {}, [
+            el("div", {class:"g", style:"margin-bottom:6px", text:"환불받으실 계좌를 입력해 주세요. 입력하신 계좌는 환불이 끝나면 바로 지워집니다."}),
+            el("div", {class:"field", style:"margin-top:4px"}, [el("label", {text:"은행"}), cBank]),
+            el("div", {class:"field", style:"margin-top:6px"}, [el("label", {text:"계좌번호"}), cAcct]),
+            el("div", {class:"field", style:"margin-top:6px"}, [el("label", {text:"예금주"}), cHold]),
+            cErr
+          ]);
+          openModal({
+            title:"신청 취소하기",
+            danger:true,
+            message:"신청을 취소하시겠습니까?\n환불 예정 금액: " + formatMoney(refundAmt) + "\n취소 후 운영자가 확인하여 직접 송금해 드립니다." + rrnHint,
+            extraNode:extra,
+            okText:"취소하고 환불 요청하기",
+            triggerEl:e.currentTarget,
+            onConfirm:function(){
+              var check = validateRefundAccount({bank:cBank.value, account:cAcct.value, holder:cHold.value});
+              if(!check.ok){
+                cErr.textContent = check.error;
+                return false;
+              }
+              var fp = JSON.stringify([state.activeId, check.cleaned, shown]);
+              var reqId = getOrCreateRequestId("cancelMine", fp);
+              state.busy = true;
+              render();
+              callPublic("cancelMine", [reqId, state.activeId, state.activeToken, check.cleaned, shown]).then(function(res){
+                state.busy = false;
+                if(!res.ok){ showCancelFailure(res); return; }
+                clearRequestSlot("cancelMine");
+                showToast("신청이 취소되었고 환불 요청이 접수되었습니다.");
+                openPersonalView("mine", state.activeId, state.activeToken);
+              });
+            }
+          });
+        } else {
+          openModal({
+            title:"신청 취소하기",
+            danger:true,
+            message:"신청을 취소하시겠습니까?\n환불 예정 금액: 0원 (입금된 금액 없음)" + rrnHint,
+            okText:"신청 취소하기",
+            triggerEl:e.currentTarget,
+            onConfirm:function(){
+              var reqId = getOrCreateRequestId("cancelMine", JSON.stringify([state.activeId, null, shown]));
+              state.busy = true;
+              render();
+              callPublic("cancelMine", [reqId, state.activeId, state.activeToken, null, shown]).then(function(res){
+                state.busy = false;
+                if(!res.ok){ showCancelFailure(res); return; }
+                clearRequestSlot("cancelMine");
+                showToast("신청이 취소되었습니다.");
+                openPersonalView("mine", state.activeId, state.activeToken);
+              });
+            }
+          });
+        }
+      }
+    }));
+  }
+  if(actRow.childNodes.length) card.appendChild(actRow);
+
+  if(info.contactLink){
+    var openChatBox = el("div", {class:"box", style:"margin-top:12px"});
+    openChatBox.appendChild(el("div", {text:"궁금하신 점은 오픈카톡에 들어와서 이야기해 주세요."}));
+    openChatBox.appendChild(el("b", {text:info.contactLink}));
+    card.appendChild(openChatBox);
+  }
+
+  card.appendChild(el("button", {
+    type:"button",
+    class:"btn secondary",
+    text:"신청 화면으로 돌아가기",
+    onClick:function(){ loadPublicData(); }
+  }));
+  return card;
+}
+
+function renderVoteView(){
+  var card = el("div", {class:"m"});
+  card.appendChild(el("h3", {text:"참가비를 올려서 진행할까요?"}));
+
+  if(state.viewLoading){
+    card.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"투표 링크를 확인하는 중입니다..."}));
+    return card;
+  }
+  if(state.viewError){
+    var ed = state.viewErrorData || {};
+    if(ed.eventDate && ed.eventTitle){
+      card.appendChild(el("div", {class:"g", style:"margin-bottom:8px", text:formatKoreanDate(ed.eventDate) + " " + ed.eventTitle}));
+    }
+    card.appendChild(el("div", {class:"box danger", text:state.viewError}));
+    if(ed.counts) card.appendChild(renderVoteResultsBlock(ed.counts, true));
+    if(state.returnToMine || ed.canOpenMine){
+      card.appendChild(el("button", {
+        type:"button",
+        class:"btn secondary",
+        text:"내 신청 보기로 돌아가기",
+        onClick:function(){
+          state.returnToMine = false;
+          openPersonalView("mine", state.activeId, state.activeToken);
+        }
+      }));
+    }
+    card.appendChild(el("button", {
+      type:"button",
+      class:"btn secondary",
+      text:"신청 화면으로 돌아가기",
+      onClick:function(){ state.returnToMine = false; loadPublicData(); }
+    }));
+    return card;
+  }
+
+  var info = state.voteData || {};
+  var counts = info.counts || {yes:0, no:0, none:0, notNotified:0, total:0};
+  card.appendChild(el("div", {
+    class:"g",
+    text:formatKoreanDate(info.eventDate) + " " + (info.eventTitle || "") + (info.deadline ? (" · 투표 마감 " + formatVoteDeadlineKorean(info.deadline)) : "")
+  }));
+
+  if(info.voteState === "stopped"){
+    card.appendChild(el("div", {
+      class:"box warn",
+      text:"참가비 올리기 투표가 중단되었습니다. 참가비는 원래 금액(" + formatMoney(info.originalFee) + ") 그대로입니다."
+    }));
+  } else if(info.eventStatus === "취소"){
+    card.appendChild(el("div", {
+      class:"box danger",
+      text:info.status === "환불 필요"
+        ? "이 행사는 취소되었습니다. 입금하신 참가비(" + formatMoney(info.paidAmount) + ")는 운영자가 직접 전액 환불해 드립니다. '내 신청 보기'에서 환불 계좌를 입력해 주세요."
+        : (info.status === "환불 완료"
+          ? "이 행사는 취소되었습니다. 입금하신 참가비(" + formatMoney(info.paidAmount) + ") 환불이 완료되었습니다."
+          : "이 행사는 취소되어 신청도 함께 취소되었습니다.")
+    }));
+  } else {
+    var summaryBox = el("div", {class:"box", style:"margin-top:12px"});
+    summaryBox.appendChild(document.createTextNode((info.minCount || 0) + "명이 모여야 하는데 지금 "));
+    summaryBox.appendChild(el("b", {text:(counts.total || 0) + "명"}));
+    summaryBox.appendChild(document.createTextNode("입니다."));
+    summaryBox.appendChild(el("br"));
+    summaryBox.appendChild(document.createTextNode("참가비를 "));
+    summaryBox.appendChild(el("b", {text:formatMoney(info.originalFee) + " → " + formatMoney(info.proposedFee)}));
+    summaryBox.appendChild(document.createTextNode("으로 올리면 이 인원으로 진행할 수 있습니다."));
+    card.appendChild(summaryBox);
+
+    if(info.voteState === "open"){
+      if(info.voteSilenceNotice){
+        var silenceBox = el("div", {class:"box warn"});
+        silenceBox.appendChild(el("b", {text:info.voteSilenceNotice}));
+        card.appendChild(silenceBox);
+      }
+
+      var isPaid = Number(info.paidAmount || 0) > 0;
+      var extraAmt = Math.max(0, Number(info.proposedFee || 0) - Number(info.paidAmount || 0));
+
+      var yesRadio = el("input", {type:"radio", name:"vote-choice", value:"yes", checked:state.voteSelected === "yes"});
+      var noRadio = el("input", {type:"radio", name:"vote-choice", value:"no", checked:state.voteSelected === "no"});
+
+      var yesLabel = el("label", {class:state.voteSelected === "yes" ? "vote-opt on" : "vote-opt"}, [
+        yesRadio,
+        el("div", {}, [
+          el("b", {text:"올려서라도 참가할게요"}),
+          el("br"),
+          el("span", {
+            class:"g",
+            text:isPaid
+              ? "진행으로 정해지면 " + formatMoney(extraAmt) + "을 더 냅니다."
+              : "진행으로 정해지면 참가비 " + formatMoney(info.proposedFee) + "을 냅니다."
+          })
+        ])
+      ]);
+      var noLabel = el("label", {class:state.voteSelected === "no" ? "vote-opt on" : "vote-opt"}, [
+        noRadio,
+        el("div", {}, [
+          el("b", {text:"올리면 참가하지 않을게요"}),
+          el("br"),
+          el("span", {
+            class:"g",
+            text:isPaid
+              ? "진행으로 정해지면 낸 돈을 전액 돌려받습니다."
+              : "진행으로 정해지면 신청이 취소됩니다."
+          })
+        ])
+      ]);
+
+      function syncSel(val){
+        state.voteSelected = val;
+        state.voteError = "";
+        yesLabel.className = val === "yes" ? "vote-opt on" : "vote-opt";
+        noLabel.className = val === "no" ? "vote-opt on" : "vote-opt";
+      }
+      yesRadio.addEventListener("change", function(){ if(yesRadio.checked) syncSel("yes"); });
+      noRadio.addEventListener("change", function(){ if(noRadio.checked) syncSel("no"); });
+
+      var form = el("form", {
+        onSubmit:function(e){
+          e.preventDefault();
+          if(state.busy) return;
+          if(state.voteSelected !== "yes" && state.voteSelected !== "no"){
+            state.voteError = "원하시는 선택을 먼저 골라 주세요.";
+            render();
+            return;
+          }
+          var wasFirst = !info.voteChoice;
+          var round = Number(info.voteRound || 0);
+          var fp = JSON.stringify([state.activeId, round, state.voteSelected]);
+          var reqId = getOrCreateRequestId("castVote", fp);
+          state.busy = true;
+          state.voteError = "";
+          render();
+          callPublic("castVote", [reqId, state.activeId, state.activeToken, round, state.voteSelected]).then(function(res){
+            state.busy = false;
+            if(!res.ok){
+              if(!isRetryableCode(res.code) && !res.transportError) clearRequestSlot("castVote");
+              state.voteError = errMsg(res);
+              render();
+              return;
+            }
+            clearRequestSlot("castVote");
+            if(res.data && res.data.counts) info.counts = res.data.counts;
+            info.voteChoice = state.voteSelected;
+            showToast(wasFirst ? "투표를 마쳤습니다." : "투표를 바꿨습니다.");
+            render();
+          });
+        }
+      });
+      form.appendChild(yesLabel);
+      form.appendChild(noLabel);
+      if(state.voteError){
+        form.appendChild(el("div", {class:"box danger", text:state.voteError}));
+      }
+      form.appendChild(el("button", {
+        type:"submit",
+        class:"btn",
+        disabled:state.busy,
+        text:state.busy ? "저장하는 중..." : (info.voteChoice ? "투표 바꾸기" : "투표하기")
+      }));
+      form.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"마감 전까지 바꿀 수 있습니다."}));
+      card.appendChild(form);
+    } else if(info.voteState === "closed"){
+      card.appendChild(el("div", {
+        class:"box warn",
+        text:"투표가 마감되었습니다. 진행할지는 운영자가 정해 메일로 알려 드립니다."
+      }));
+      var myChoiceText = info.voteChoice === "yes"
+        ? "올려서라도 참가할게요"
+        : (info.voteChoice === "no"
+          ? "올리면 참가하지 않을게요"
+          : (info.voteNoticeSent ? "투표하지 않음 (올려서 진행 시 자동 참가 처리)" : "투표 안내를 받지 못함 (올려서 진행 시 원래 참가비 유지)"));
+      card.appendChild(el("div", {class:"box", text:"내 선택: " + myChoiceText}));
+    } else if(info.voteState === "raised"){
+      if(info.feeReply === "수락" || info.feeReply === "자동 참가" || info.feeReply === "투표 안내 못 받음"){
+        var outcomeText = "";
+        if(info.feeReply === "투표 안내 못 받음"){
+          outcomeText = "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 투표 안내를 받지 못하셔서 원래 참가비(" + formatMoney(info.appliedFee) + ") 그대로 유지됩니다.";
+        } else if(info.feeReply === "자동 참가"){
+          outcomeText = info.isAfterRefundDeadline
+            ? "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 투표 마감까지 응답이 없어 안내드린 대로 오른 참가비로 참가하시는 것으로 처리되었습니다. 환불 가능 기간이 지나 취소하거나 환불받을 수 없습니다."
+            : "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 투표 마감까지 응답이 없어 안내드린 대로 오른 참가비로 참가하시는 것으로 처리되었습니다. 참가를 원하지 않으시면 " + formatKoreanDate(info.refundLastDate) + "까지 '내 신청 보기'에서 취소하고 전액 환불받으실 수 있습니다.";
+        } else {
+          outcomeText = "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 올려서라도 참가로 등록되어 있습니다.";
+        }
+        card.appendChild(el("div", {class:info.feeReply === "수락" ? "box ok" : "box warn", text:outcomeText}));
+        if(Number(info.amountToPay || 0) > 0 && info.account){
+          var payBox = el("div", {class:"box"});
+          payBox.appendChild(el("b", {text:"입금 안내"}));
+          payBox.appendChild(el("div", {style:"margin-top:6px", text:(Number(info.paidAmount || 0) > 0 ? "추가로 입금하실 금액: " : "입금하실 금액: ") + formatMoney(info.amountToPay)}));
+          payBox.appendChild(el("div", {text:"은행: " + (info.bank || "")}));
+          payBox.appendChild(el("div", {text:"계좌번호: " + (info.account || "")}));
+          payBox.appendChild(el("div", {text:"예금주: " + (info.holder || "")}));
+          payBox.appendChild(el("div", {text:"입금 기한: " + (info.dueText || "")}));
+          card.appendChild(payBox);
+        } else if(Number(info.amountToPay || 0) === 0){
+          card.appendChild(el("div", {class:"box", text:"참가비(" + formatMoney(info.appliedFee) + ") 입금이 모두 완료되었습니다."}));
+        }
+      } else if(info.feeReply === "환불 요청"){
+        card.appendChild(el("div", {
+          class:info.status === "환불 완료" ? "box ok" : "box warn",
+          text:info.status === "환불 완료"
+            ? "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 입금하신 참가비(" + formatMoney(info.paidAmount) + ") 환불이 완료되었습니다."
+            : "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 올리면 참가하지 않겠다고 선택하셔서, 입금하신 참가비 전액(" + formatMoney(info.paidAmount) + ")을 운영자가 확인 후 직접 송금해 드립니다. '내 신청 보기'에서 환불 계좌를 입력해 주세요."
+        }));
+      } else if(info.feeReply === "취소 요청"){
+        card.appendChild(el("div", {
+          class:"box",
+          text:"참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 올리면 참가하지 않겠다고 선택하셔서 신청이 취소되었습니다."
+        }));
+      }
+    }
+  }
+
+  card.appendChild(renderVoteResultsBlock(counts, info.voteState !== "open"));
+
+  if(state.returnToMine || info.canOpenMine){
+    card.appendChild(el("button", {
+      type:"button",
+      class:"btn secondary",
+      text:"내 신청 보기로 돌아가기",
+      onClick:function(){
+        state.returnToMine = false;
+        openPersonalView("mine", state.activeId, state.activeToken);
+      }
+    }));
+  }
+
+  card.appendChild(el("button", {
+    type:"button",
+    class:"btn secondary",
+    text:"신청 화면으로 돌아가기",
+    onClick:function(){ state.returnToMine = false; loadPublicData(); }
+  }));
+  return card;
+}
+
+function render(){
+  var app = document.getElementById("app");
+  clearNode(app);
+  if(state.view === "loading"){
+    var c = el("div", {class:"m"});
+    c.appendChild(el("h3", {text:"트랙데이 참가 신청"}));
+    c.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"불러오는 중입니다..."}));
+    app.appendChild(c);
+    return;
+  }
+  if(state.view === "updating"){
+    app.appendChild(renderUpdatingOrError(true));
+    return;
+  }
+  if(state.view === "loadError"){
+    app.appendChild(renderUpdatingOrError(false));
+    return;
+  }
+  if(state.view === "confirm"){
+    app.appendChild(renderSignupConfirm());
+    return;
+  }
+  if(state.view === "result"){
+    app.appendChild(renderSignupResult());
+    return;
+  }
+  if(state.view === "mineLookup"){
+    app.appendChild(renderMineLookupView());
+    return;
+  }
+  if(state.view === "mine"){
+    app.appendChild(renderMineView());
+    return;
+  }
+  if(state.view === "vote"){
+    app.appendChild(renderVoteView());
+    return;
+  }
+  app.appendChild(renderSignupForm());
+}
+
+/* ============================================================
+ * Startup: read #v=<view>&id=<id>&t=<token>, then clear hash
+ * ============================================================ */
+function startWithHash(rawHash){
+  var params = parseHashString(rawHash);
+  var v = params.v || "";
+  var id = params.id || "";
+  var t = params.t || "";
+  if((v === "mine" || v === "vote") && id && t){
+    openPersonalView(v, id, t);
+  } else {
+    loadPublicData();
+  }
+}
+
+render();
+if(typeof google !== "undefined" && google.script && google.script.url && typeof google.script.url.getLocation === "function"){
+  google.script.url.getLocation(function(loc){
+    var rawHash = (loc && loc.hash) ? String(loc.hash) : "";
+    if(rawHash && google.script.history && typeof google.script.history.replace === "function"){
+      try{ google.script.history.replace(null, {}, ""); } catch(e){}
+    }
+    startWithHash(rawHash);
+  });
+  // A mail link pasted into a tab that is already open only changes the part after "#"
+  if(google.script.history && typeof google.script.history.setChangeHandler === "function"){
+    google.script.history.setChangeHandler(function(e){
+      var changed = (e && e.location && e.location.hash) ? String(e.location.hash) : "";
+      if(!changed) return;
+      try{ google.script.history.replace(null, {}, ""); } catch(err){}
+      startWithHash(changed);
+    });
+  }
+} else {
+  var h = window.location.hash || "";
+  if(h && window.history && typeof window.history.replaceState === "function"){
+    try{ window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch(e){}
+  }
+  startWithHash(h);
+  // A mail link opened in a tab that already shows this page only changes the part after "#".
+  // Load the page anew, so that nothing of the person shown before (answers on their way, open dialogs) is left.
+  window.addEventListener("hashchange", function(){
+    if(window.location.hash) window.location.reload();
+  });
+}
+})();
+</script>
+</body>
+</html>
