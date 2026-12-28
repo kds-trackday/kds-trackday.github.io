@@ -261,6 +261,29 @@ button:disabled{cursor:not-allowed;opacity:.52}
   flex-shrink:0;
   accent-color:var(--green);
 }
+.choice{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:11px 12px;
+  margin-top:10px;
+  cursor:pointer;
+}
+.choice.on{
+  border-color:var(--green);
+  box-shadow:0 0 0 1px var(--green);
+  background:var(--green-soft);
+}
+.choice input{
+  margin-top:3px;
+  width:16px;
+  height:16px;
+  flex-shrink:0;
+  accent-color:var(--green);
+}
+.choice > span{min-width:0;flex:1;overflow-wrap:anywhere}
 
 .btn{
   display:block;
@@ -355,7 +378,7 @@ button:disabled{cursor:not-allowed;opacity:.52}
 
 .kv{
   display:grid;
-  grid-template-columns:76px minmax(0,1fr);
+  grid-template-columns:104px minmax(0,1fr);
   gap:5px 8px;
   margin:0;
 }
@@ -485,6 +508,25 @@ button:disabled{cursor:not-allowed;opacity:.52}
   margin-top:14px;
   flex-wrap:wrap;
 }
+
+/* English next to (.i) or below (.e) the Korean */
+.e{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.4}
+.i{color:var(--muted);font-size:12.5px;font-weight:400}
+.m h3 .e,.modal h3 .e{font-size:13px}
+.box .e,.modal-msg .e{margin-top:3px}
+.modal-msg .e{font-size:12.5px;margin-top:8px}
+.box.warn .e,.box.warn .i{color:#6f5510}
+.box.danger .e,.box.danger .i,.b.r .e,.r .e{color:#9c3a30}
+.box.ok .e,.box.ok .i{color:#2f6b52}
+.btn .e,.btn .i,.b.s .e,.b.s .i,.box .btn .e{color:#e0f0e8;margin-top:0}
+.btn.secondary .e{color:var(--muted)}
+.b .e{margin-top:0}
+.toast .e{color:#d5dbe1}
+.tag .i{color:inherit;font-size:11px}
+.consent-label .i{color:inherit;font-size:inherit;font-weight:700}
+.cal b .e{font-size:11px;font-weight:500;line-height:1.25}
+.d-cnt .e{color:inherit;font-size:9px;line-height:1.1}
+.pill .e{font-size:11px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -496,8 +538,8 @@ button:disabled{cursor:not-allowed;opacity:.52}
     <p id="modal-msg" class="modal-msg"></p>
     <div id="modal-extra"></div>
     <div class="modal-actions">
-      <button type="button" id="modal-cancel" class="b">취소</button>
-      <button type="button" id="modal-ok" class="b s">확인</button>
+      <button type="button" id="modal-cancel" class="b">취소<span class="e" lang="en">Close</span></button>
+      <button type="button" id="modal-ok" class="b s">확인<span class="e" lang="en">OK</span></button>
     </div>
   </div>
 </div>
@@ -558,6 +600,236 @@ function isRetryableCode(code){
 }
 
 /* ============================================================
+ * 영어 붙이기: 한글은 그대로 두고 작은 영어를 옆이나 아래에 붙인다 (textContent만 씀, lang="en")
+ *   el("button", {text:"신청하기", en:"Register"})      아랫줄에 (문장, 단추)
+ *   el("h4", {text:"입금 안내", enLine:"Payment"})      같은 줄에 (짧은 칸 이름)
+ *   bi("한글 문장", "English") / biLine("이름", "Name")  같은 것을 노드로: appendChild나 el()의 자식에 넣는다
+ *   영어가 빈 글이면 한글만 나온다.
+ *   서버 문구·오류 문구·토스트: en:enOf(문구). EN_TEXT에 한 줄 더하면 짝이 생기고, showToast는 저절로 찾는다.
+ *   실제 값: enDate, enDateShort, enMoney, enDeadline, enCount(2, "day") -> "2 days", biDate, biMoney
+ * ============================================================ */
+function enSpan(en, sameLine){
+  var span = document.createElement("span");
+  span.className = sameLine ? "i" : "e";
+  span.setAttribute("lang", "en");
+  span.textContent = String(en);
+  return span;
+}
+
+function bi(ko, en){
+  var frag = document.createDocumentFragment();
+  frag.appendChild(document.createTextNode(String(ko)));
+  if(en) frag.appendChild(enSpan(en, false));
+  return frag;
+}
+
+function biLine(ko, en){
+  var frag = document.createDocumentFragment();
+  frag.appendChild(document.createTextNode(en ? String(ko) + " " : String(ko)));
+  if(en) frag.appendChild(enSpan(en, true));
+  return frag;
+}
+
+var EN_DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var EN_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function enCount(n, one, many){
+  return Number(n || 0).toLocaleString("en-US") + " " + (Number(n) === 1 ? one : (many || one + "s"));
+}
+
+function enMoney(n){
+  return "KRW " + Number(n || 0).toLocaleString("en-US");
+}
+
+function enDate(iso){
+  var dt = parseDate(iso);
+  if(!dt) return "";
+  return EN_DAYS[dt.getDay()] + ", " + EN_MONTHS[dt.getMonth()] + " " + dt.getDate() + ", " + dt.getFullYear();
+}
+
+function enDateShort(iso){
+  var dt = parseDate(iso);
+  if(!dt) return "";
+  return EN_MONTHS[dt.getMonth()] + " " + dt.getDate();
+}
+
+// "2026-12-28 00:00" -> "Mon, Dec 28, 2026, 12:00 AM"
+function enDeadline(deadline){
+  var m = String(deadline || "").match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})/);
+  if(!m) return "";
+  var h = Number(m[2]);
+  return enDate(m[1]) + ", " + (h % 12 === 0 ? 12 : h % 12) + ":" + m[3] + (h < 12 ? " AM" : " PM");
+}
+
+// 환불 일수: 0 -> "the day of the event", 1 -> "1 day before the event"
+function enRefundDays(days){
+  var d = Number(days || 0);
+  return d === 0 ? "the day of the event" : enCount(d, "day") + " before the event";
+}
+
+function enDue(dueText, deadline){
+  return deadline ? "By " + enDate(deadline) : enOf(dueText);
+}
+
+function biDate(iso){ return bi(formatKoreanDateFull(iso), enDate(iso)); }
+function biMoney(n){ return biLine(formatMoney(n), "(KRW)"); }
+
+var EN_STATUS = {
+  "입금 대기":"Awaiting payment",
+  "입금 확인":"Payment confirmed",
+  "대기":"Waiting list",
+  "취소":"Canceled",
+  "환불 필요":"Refund due",
+  "환불 완료":"Refunded"
+};
+function enStatus(status){
+  return Object.prototype.hasOwnProperty.call(EN_STATUS, status) ? EN_STATUS[status] : "";
+}
+
+// 이 화면과 서버가 보내는 오류·안내 문구의 영어. 왼쪽은 문구 그대로여야 한다.
+var EN_TEXT = {
+  // ERROR_MESSAGES와 서버의 같은 문구
+  "지금 신청이 몰리고 있습니다. 잠시 뒤 다시 눌러 주세요.":"We are receiving many registrations right now. Please try again in a moment.",
+  "페이지를 고치는 중입니다. 잠시 뒤 다시 눌러 주세요.":"This page is being updated. Please try again in a moment.",
+  "저장됐는지 확인하고 있습니다. 잠시 뒤 다시 눌러 주세요.":"We are checking whether it was saved. Please try again in a moment.",
+  "저장하지 못했습니다. 다시 눌러 주세요.":"Could not save. Please try again.",
+  "잠시 신청을 받지 않습니다.":"Registration is paused for now.",
+  "유효하지 않거나 만료된 링크입니다. 신청 화면의 '내 신청 보기'에서 새 링크를 받아 주세요.":"This link is invalid or has expired. Please get a new link from \"My registration\" on the registration page.",
+  "이 페이지를 쓸 수 없습니다.":"This page is not available.",
+  "그사이 내용이 바뀌었습니다. 다시 확인해 주세요.":"Something changed in the meantime. Please check again.",
+  "내용이 달라졌습니다. 처음부터 다시 해 주세요.":"The details no longer match. Please start again.",
+  "이미 처리되었습니다.":"This has already been done.",
+  "이미 접수되었습니다. 메일이나 내 신청 보기에서 확인해 주세요.":"You are already registered. Please check your email or My registration.",
+  "요청이 많습니다. 잠시 뒤 다시 해 주세요.":"Too many requests. Please try again in a moment.",
+  "입력 내용을 확인해 주세요.":"Please check your entries.",
+  "입력 내용을 다시 확인해 주세요.":"Please check your entries again.",
+  "주민등록번호로 보이는 숫자가 있습니다. 지우고 다시 눌러 주세요.":"One of the fields contains what looks like a resident registration number. Please remove it and try again.",
+  "지금은 처리할 수 없습니다.":"This cannot be done right now.",
+  "지금은 이 작업을 할 수 없습니다.":"This cannot be done right now.",
+  "오늘 보낼 수 있는 메일이 모자랍니다. 내일 다시 해 주세요.":"No more emails can be sent today. Please try again tomorrow.",
+  "요청을 처리하지 못했습니다. 잠시 뒤 다시 눌러 주세요.":"Your request could not be completed. Please try again in a moment.",
+  "요청을 처리할 수 없습니다.":"Your request could not be processed.",
+  "요청을 처리할 수 없습니다. 다시 시도해 주세요.":"Your request could not be processed. Please try again.",
+  "지금 자료를 읽지 못했습니다. 잠시 뒤 다시 해 주세요.":"The data could not be read. Please try again in a moment.",
+  "잠시 뒤 다시 열어 주세요.":"Please open this page again in a moment.",
+  // 연결과 브라우저
+  "이 브라우저에서는 안전하게 저장할 수 없습니다. 크롬이나 사파리 같은 다른 브라우저에서 열어 주세요.":"This browser cannot save your details safely. Please open this page in another browser, such as Chrome or Safari.",
+  "다른 브라우저에서 열어 주세요.":"Please open this page in another browser.",
+  "암호화 결과를 확인하지 못했습니다.":"The encryption result could not be verified.",
+  "응답을 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.":"The response could not be read. Please try again in a moment.",
+  "연결이 불안정해 결과를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.":"The connection is unstable and the result could not be confirmed. Please try again in a moment.",
+  "서버와 연결할 수 없습니다. 페이지를 새로 열어 주세요.":"Cannot connect to the server. Please open the page again.",
+  "요청 기능을 찾을 수 없습니다.":"The requested function was not found.",
+  "시트가 연결되어 있지 않습니다.":"The registration sheet is not connected.",
+  "요청 번호가 올바르지 않습니다.":"The request number is not valid.",
+  // 칸 오류
+  "이름을 1~40자 이내로 입력해 주세요.":"Please enter your name (1-40 characters).",
+  "입금자 이름은 40자 이내로 입력해 주세요.":"The name on the bank transfer must be 40 characters or fewer.",
+  "연락처를 올바르게 입력해 주세요. (예: 010-0000-0000)":"Please enter a valid phone number. (e.g. 010-0000-0000)",
+  "이메일 주소를 올바르게 입력해 주세요.":"Please enter a valid email address.",
+  "주소를 1~120자 이내로 입력해 주세요.":"Please enter your address (1-120 characters).",
+  "팀명을 입력해 주세요. 개인이면 '개인'이라고 적어 주세요.":"Please enter your team. No team? Enter \"Individual\".",
+  "주민등록번호 13자리를 숫자로 입력해 주세요.":"Please enter the 13 digits of your resident registration number.",
+  "주민등록번호 앞 6자리와 뒤 첫 자리(1~8)를 확인해 주세요.":"Please check the first 6 digits and the 7th digit (1-8) of your resident registration number.",
+  "주민등록번호 앞 6자리 생년월일을 확인해 주세요.":"Please check the birth date in the first 6 digits of your resident registration number.",
+  "주민등록번호 앞 6자리 생년월일이 올바르지 않습니다.":"The birth date in the first 6 digits of your resident registration number is not valid.",
+  "환불받으실 은행 이름을 1~30자 이내로 입력해 주세요.":"Please enter the name of your bank for the refund (1-30 characters).",
+  "환불 계좌번호를 숫자와 하이픈(-)으로 올바르게 입력해 주세요.":"Please enter a valid refund account number, using digits and hyphens (-).",
+  "예금주 이름을 1~40자 이내로 입력해 주세요.":"Please enter the account holder's name (1-40 characters).",
+  "환불 계좌 정보를 입력해 주세요.":"Please enter your refund account.",
+  "메일로 받은 6자리 인증번호를 입력해 주세요.":"Please enter the 6-digit code we emailed you.",
+  "이름과 이메일을 모두 입력해 주세요.":"Please enter both your name and email.",
+  // 신청
+  "참가할 일정을 먼저 선택해 주세요.":"Please choose an event first.",
+  "행사 일정을 선택해 주세요.":"Please choose an event.",
+  "신청 정보를 입력해 주세요.":"Please enter your registration details.",
+  "확인 정보가 비어 있습니다.":"The confirmation details are missing.",
+  "참가비를 정하는 중이라 잠시 신청을 받지 않습니다.":"Registration is paused while the fee is being decided.",
+  "참가비 투표가 끝난 뒤 다시 해 주세요.":"Please try again after the fee vote has ended.",
+  "현재 신청할 수 있는 일정이 아닙니다.":"This event is not open for registration.",
+  "주민등록번호 수집·이용 동의에 체크해 주세요.":"Please check the consent to collect and use your resident registration number.",
+  "필수 동의 항목 세 가지에 모두 동의해 주세요.":"Please agree to all three required items.",
+  "필수 동의 항목에 모두 동의해 주세요.":"Please agree to all required items.",
+  "환불 가능 기간이 지난 행사 안내에 동의해 주세요.":"Please agree to the notice that the refund period for this event has passed.",
+  "신청이 접수되었습니다.":"Registration received.",
+  "대기 신청이 접수되었습니다.":"Waiting list request received.",
+  "입금 안내를 복사했습니다.":"Payment details copied.",
+  "자동 복사가 막혀 있습니다. 아래 상자에서 직접 복사해 주세요.":"Automatic copy is blocked. Please copy the text from the box below.",
+  // 내 신청 보기
+  "입력하신 내용이 맞으면 신청할 때 적은 메일로 링크를 보내 드립니다. 메일이 몇 분 늦게 올 수 있습니다.":"If your details match, we will send a link to the email you registered with. It may take a few minutes to arrive.",
+  "신청할 때 적은 메일로 6자리 인증번호를 보내 드렸습니다. (10분 안에 입력해 주세요)":"We sent a 6-digit code to the email you registered with. (Please enter it within 10 minutes)",
+  "수정할 내용을 입력해 주세요.":"Please enter what you want to change.",
+  "수정할 수 없는 항목이 포함되어 있습니다.":"This includes an item that cannot be changed.",
+  "취소된 행사입니다.":"This event has been canceled.",
+  "이미 취소된 행사입니다.":"This event has already been canceled.",
+  "지금 상태에서는 신청 내용을 고칠 수 없습니다.":"Your registration cannot be edited in its current status.",
+  "행사 날이 되어 신청 내용을 고칠 수 없습니다. 급한 일은 오픈카톡으로 알려 주세요.":"It is the event day, so your registration can no longer be edited. For urgent matters, please message us in the KakaoTalk open chat.",
+  "입금이 확인된 뒤에는 입금자 이름을 고칠 수 없습니다.":"The name on the bank transfer cannot be changed after payment is confirmed.",
+  "이미 취소되었거나 취소할 수 없는 상태입니다.":"This registration is already canceled or cannot be canceled.",
+  "환불 가능 기간이 지나 취소하거나 환불받을 수 없습니다.":"The refund period has passed, so you cannot cancel or get a refund.",
+  "그사이 입금 상태나 환불 금액이 바뀌었습니다. 바뀐 금액을 보고 다시 눌러 주세요.":"Your payment status or refund amount changed in the meantime. Please check the new amount and try again.",
+  "환불 계좌를 바꿀 수 있는 상태가 아닙니다.":"The refund account cannot be changed in the current status.",
+  "환불 계좌를 입력할 수 있는 상태가 아닙니다.":"A refund account cannot be entered in the current status.",
+  "먼저 환불 계좌를 입력해 주세요.":"Please enter your refund account first.",
+  "운영자가 환불을 진행 중이라 계좌를 바꿀 수 없습니다.":"The organizer is processing your refund, so the account cannot be changed.",
+  "인증번호가 만료되었거나 없습니다. 새 인증번호를 받아 주세요.":"The code has expired or does not exist. Please get a new code.",
+  "인증번호 입력 횟수를 넘겼습니다. 새 인증번호를 받아 주세요.":"Too many attempts. Please get a new code.",
+  "인증번호가 맞지 않습니다.":"The code is not correct.",
+  "신청 내용을 고쳤습니다.":"Your registration was updated.",
+  "환불 계좌를 저장했습니다. 환불이 끝나면 바로 지워집니다.":"Refund account saved. It is deleted as soon as the refund is finished.",
+  "신청이 취소되었습니다.":"Your registration was canceled.",
+  "신청이 취소되었고 환불 요청이 접수되었습니다.":"Your registration was canceled and your refund request was received.",
+  // 다음 회차로 넘기기
+  "고르신 대로 저장했습니다.":"Your choice was saved.",
+  "다음 회차로 넘길지 환불받을지 골라 주세요.":"Please choose the next round or a refund.",
+  "지금은 고를 수 없습니다.":"You cannot choose right now.",
+  "이미 다음 행사에 들어갔습니다. 새 신청의 '내 신청 보기'에서 취소하고 환불받으실 수 있습니다.":"You are already on the list for the next event. You can cancel and get a refund from your new registration.",
+  "운영자가 환불을 진행했거나 진행 중이라 바꿀 수 없습니다.":"The organizer has started or finished your refund, so this cannot be changed.",
+  "운영자가 환불로 정한 신청이라 바꿀 수 없습니다.":"The organizer has decided on a refund, so this cannot be changed.",
+  "고르실 수 있는 기한이 지났습니다.":"The deadline to choose has passed.",
+  "다음 회차로 넘길지 고르는 중이거나 넘기기를 고른 신청이라 지금은 환불할 수 없습니다.":"You are still choosing whether to move to the next round, or have chosen to move, so this registration cannot be refunded right now.",
+  // 주민등록번호
+  "주민등록번호를 암호화하여 제출했습니다.":"Your resident registration number was encrypted and submitted.",
+  "지금은 주민등록번호를 받지 않습니다.":"Resident registration numbers are not being collected right now.",
+  "이미 적으셨습니다.":"You have already entered it.",
+  "운영자에게 알려 주세요.":"Please tell the organizer.",
+  "주민등록번호 저장을 확인하지 못했습니다. 다시 눌러 주세요.":"We could not confirm that your resident registration number was saved. Please try again.",
+  "주민등록번호를 저장하지 못했습니다. 다시 눌러 주세요.":"Your resident registration number could not be saved. Please try again.",
+  "주민등록번호 암호화 값이 올바르지 않습니다.":"The encrypted resident registration number is not valid.",
+  "주민등록번호 수집·이용 동의가 필요합니다.":"Consent to collect and use your resident registration number is required.",
+  "주민등록번호 열쇠 번호가 맞지 않습니다.":"The encryption key for the resident registration number does not match.",
+  "주민등록번호 열쇠 번호가 올바르지 않습니다.":"The encryption key for the resident registration number is not valid.",
+  "주민등록번호 암호화 형식이 올바르지 않습니다.":"The format of the encrypted resident registration number is not valid.",
+  "주민등록번호 암호화 길이가 올바르지 않습니다.":"The length of the encrypted resident registration number is not valid.",
+  // 투표
+  "안내받은 날 밤 12시까지 투표하지 않으면 오른 참가비로 참가하는 것으로 처리됩니다.":"If you do not vote by midnight at the end of the day you are notified, you are counted as joining at the higher fee.",
+  "원하시는 선택을 먼저 골라 주세요.":"Please choose an option first.",
+  "투표를 마쳤습니다.":"Your vote was saved.",
+  "투표를 바꿨습니다.":"Your vote was changed.",
+  "찬성 또는 반대를 선택해 주세요.":"Please choose yes or no.",
+  "투표 회차가 올바르지 않습니다.":"The vote round is not valid.",
+  "투표할 수 있는 상태가 아닙니다.":"You cannot vote in the current status.",
+  "현재 진행 중인 투표가 아닙니다.":"This vote is not open."
+};
+
+var CHANGED_TAIL = " 바뀐 내용을 확인한 뒤 다시 신청해 주세요.";
+
+// 아는 문구면 영어, 모르면 "" (그러면 한글만 보인다)
+function enOf(ko){
+  var s = String(ko === null || ko === undefined ? "" : ko);
+  if(Object.prototype.hasOwnProperty.call(EN_TEXT, s)) return EN_TEXT[s];
+  var due = s.match(/^(\d{4})년 (\d{1,2})월 (\d{1,2})일(?:\([일월화수목금토]\))?까지$/);
+  if(due) return "By " + enDate(due[1] + "-" + due[2] + "-" + due[3]);
+  if(s.length > CHANGED_TAIL.length && s.slice(-CHANGED_TAIL.length) === CHANGED_TAIL){
+    var head = enOf(s.slice(0, -CHANGED_TAIL.length));
+    return head ? head + " Review what changed, then register again." : "";
+  }
+  var moved = s.match(/^그사이 입금 상태가 바뀌어 아직 취소하지 않았습니다\. 지금 취소하면 환불 예정 금액은 ([\d,]+)원입니다\. 확인하고 다시 눌러 주세요\.$/);
+  if(moved) return "Your payment status changed in the meantime, so nothing has been canceled yet. If you cancel now, your refund will be KRW " + moved[1] + ". Please check and try again.";
+  return "";
+}
+
+/* ============================================================
  * Safe DOM Helpers (textContent only, never innerHTML)
  * ============================================================ */
 function el(tag, attrs, children){
@@ -566,6 +838,7 @@ function el(tag, attrs, children){
     Object.keys(attrs).forEach(function(k){
       var v = attrs[k];
       if(v === null || v === undefined || v === false) return;
+      if(k === "en" || k === "enLine") return; // added last, below
       if(k === "class") node.className = v;
       else if(k === "text") node.textContent = String(v);
       else if(k === "value") node.value = String(v);
@@ -589,6 +862,11 @@ function el(tag, attrs, children){
       }
     });
   }
+  if(attrs && attrs.enLine){
+    node.appendChild(document.createTextNode(" "));
+    node.appendChild(enSpan(attrs.enLine, true));
+  }
+  if(attrs && attrs.en) node.appendChild(enSpan(attrs.en, false));
   return node;
 }
 
@@ -598,7 +876,7 @@ function clearNode(node){
 
 function showToast(msg){
   var wrap = document.getElementById("toast-wrap");
-  var item = el("div", {class:"toast", text:msg});
+  var item = el("div", {class:"toast", text:msg, en:enOf(msg)});
   wrap.appendChild(item);
   setTimeout(function(){
     if(item.parentNode) item.parentNode.removeChild(item);
@@ -610,18 +888,25 @@ function showToast(msg){
  * ============================================================ */
 var modalState = null;
 
+function setBi(id, ko, en){
+  var node = document.getElementById(id);
+  node.textContent = "";
+  node.appendChild(bi(ko, en));
+}
+
+/* titleEn, messageEn, okTextEn, cancelTextEn: 각 글 아래에 붙는 영어 (없으면 한글만) */
 function openModal(opts){
   modalState = {onConfirm:opts.onConfirm, opener:opts.triggerEl || document.activeElement};
   var backdrop = document.getElementById("modal-backdrop");
-  document.getElementById("modal-title").textContent = opts.title || "확인";
-  document.getElementById("modal-msg").textContent = opts.message || "";
+  setBi("modal-title", opts.title || "확인", opts.title ? opts.titleEn : "Please confirm");
+  setBi("modal-msg", opts.message || "", opts.messageEn);
   var extra = document.getElementById("modal-extra");
   clearNode(extra);
   if(opts.extraNode) extra.appendChild(opts.extraNode);
   var okBtn = document.getElementById("modal-ok");
-  okBtn.textContent = opts.okText || "확인";
+  setBi("modal-ok", opts.okText || "확인", opts.okText ? opts.okTextEn : "OK");
   okBtn.className = opts.danger ? "b r" : "b s";
-  document.getElementById("modal-cancel").textContent = opts.cancelText || "취소";
+  setBi("modal-cancel", opts.cancelText || "취소", opts.cancelText ? opts.cancelTextEn : "Close");
   backdrop.classList.remove("hidden");
   okBtn.focus();
 }
@@ -694,6 +979,11 @@ function formatKoreanDateShort(iso){
 
 function formatMoney(n){
   return Number(n || 0).toLocaleString("ko-KR") + "원";
+}
+
+function daysBetween(fromIso, toIso){
+  var a = parseDate(fromIso), b = parseDate(toIso);
+  return a && b ? Math.round((b - a) / 86400000) : -1;
 }
 
 function formatRefundDaysText(days){
@@ -914,7 +1204,7 @@ function callByFetch(fnName, args){
 
 function callPublic(fnName, args){
   // These begin with a request number; without one nothing is sent
-  var needsRequestId = ["submitApplication", "updateMine", "cancelMine", "saveRefundAccount", "castVote", "submitRrn"].indexOf(fnName) >= 0;
+  var needsRequestId = ["submitApplication", "updateMine", "cancelMine", "saveRefundAccount", "castVote", "submitRrn", "chooseNext"].indexOf(fnName) >= 0;
   if(needsRequestId && !(args && args[0])){
     return Promise.resolve({ok:false, code:"failed", message:NO_RANDOM_TEXT});
   }
@@ -1010,6 +1300,9 @@ var state = {
   mineRrnError:"",
   mineRrnConsent:false,
   mineRrnRetry:null,       // {fingerprint, requestId, rrn}
+  nextPick:"",             // "move" | "refund": picked on the screen, not saved yet
+  nextEdit:false,
+  nextError:"",
   voteData:null,
   voteSelected:"",
   voteError:"",
@@ -1065,6 +1358,16 @@ function eventNeedsRrn(ev){
 function getInsurerLabel(name){
   var s = String(name || "").trim();
   return s || "보험(공제)사";
+}
+
+function enInsurer(name){
+  var s = String(name || "").trim();
+  return s ? s + " (the insurer)" : "the insurer";
+}
+
+function enRrnConsent(insurerName){
+  return "Consent to collect and use your resident registration number (required) · Used only to give it to " +
+    enInsurer(insurerName) + " to arrange insurance coverage, and deleted as soon as enrollment is finished.";
 }
 
 function parseHashString(raw){
@@ -1131,7 +1434,11 @@ function loadPublicData(targetView){
   });
 }
 
-function openPersonalView(viewName, id, token){
+// pick: the button of the "event canceled" mail. It is only picked on the screen; nothing is saved by opening the link
+function openPersonalView(viewName, id, token, pick){
+  state.nextPick = pick === "move" || pick === "refund" ? pick : "";
+  state.nextEdit = false;
+  state.nextError = "";
   state.activeView = viewName;
   state.activeId = String(id || "");
   state.activeToken = String(token || "");
@@ -1172,6 +1479,13 @@ function openPersonalView(viewName, id, token){
     }
     if(viewName === "mine"){
       state.mineData = res.data || {};
+      var nx = state.mineData.next;
+      if(nx && state.nextPick){
+        // Already chosen the same, or no longer possible: show what is saved
+        var savedPick = nx.state === "waiting" ? "move" : (nx.state === "refund" ? "refund" : "");
+        if(state.nextPick !== savedPick && (state.nextPick === "move" ? nx.canMove : nx.canRefund)) state.nextEdit = true;
+        else state.nextPick = "";
+      }
     } else {
       state.voteData = res.data || {};
       state.voteSelected = state.voteData.voteChoice || "";
@@ -1189,27 +1503,36 @@ function buildDepositCopyText(r){
     "은행: " + (r.bank || ""),
     "계좌번호: " + (r.account || ""),
     "예금주: " + (r.holder || ""),
-    "입금 기한: " + (r.dueText || formatKoreanDateFull(r.depositDeadline))
+    "입금 기한: " + (r.dueText || formatKoreanDateFull(r.depositDeadline)),
+    "",
+    "Event: " + (r.eventTitle || ""),
+    "Date: " + enDate(r.date),
+    "Registration No.: " + (r.id || ""),
+    "Fee: " + enMoney(r.fee),
+    "Bank: " + (r.bank || ""),
+    "Account No.: " + (r.account || ""),
+    "Account holder: " + (r.holder || ""),
+    "Payment due: " + enDue(r.dueText, r.depositDeadline)
   ].join("\n");
 }
 
 function renderVoteResultsBlock(counts, isFrozen){
   var wrap = el("div");
   wrap.appendChild(el("hr", {class:"divider"}));
-  wrap.appendChild(el("b", {text:isFrozen ? "마감된 투표 결과" : "지금 투표 결과"}));
+  wrap.appendChild(el("b", {text:isFrozen ? "마감된 투표 결과" : "지금 투표 결과", enLine:isFrozen ? "Final vote result" : "Votes so far"}));
   var total = Number(counts && counts.total || 0);
   var noVoteTotal = Number((counts && counts.none) || 0) + Number((counts && counts.notNotified) || 0);
   function pct(n){
     return total > 0 ? ((Number(n || 0) / total) * 100).toFixed(1) + "%" : "0%";
   }
   [
-    {label:"올려서라도 참가", count:counts ? counts.yes : 0, color:"#17694a"},
-    {label:"올리면 참가 안 함", count:counts ? counts.no : 0, color:"#b4574a"},
-    {label:isFrozen ? "투표 안 함" : "아직 투표 안 함", count:noVoteTotal, color:"#8a929d"}
+    {label:"올려서라도 참가", en:"Join at the higher fee", count:counts ? counts.yes : 0, color:"#17694a"},
+    {label:"올리면 참가 안 함", en:"Will not join if raised", count:counts ? counts.no : 0, color:"#b4574a"},
+    {label:isFrozen ? "투표 안 함" : "아직 투표 안 함", en:isFrozen ? "Did not vote" : "Not voted yet", count:noVoteTotal, color:"#8a929d"}
   ].forEach(function(item){
     var row = el("div", {class:"vote-row"});
-    row.appendChild(el("span", {text:item.label}));
-    row.appendChild(el("b", {text:item.count + "명"}));
+    row.appendChild(el("span", {text:item.label, en:item.en}));
+    row.appendChild(el("b", {style:"flex:none;text-align:right", text:item.count + "명", en:enCount(item.count, "person", "people")}));
     wrap.appendChild(row);
     var bar = el("div", {class:"vote-bar"});
     bar.appendChild(el("i", {style:"width:" + pct(item.count) + ";background:" + item.color}));
@@ -1218,7 +1541,8 @@ function renderVoteResultsBlock(counts, isFrozen){
   wrap.appendChild(el("div", {
     class:"g",
     style:"margin-top:10px",
-    text:"인원만 보이고 이름은 보이지 않습니다."
+    text:"인원만 보이고 이름은 보이지 않습니다.",
+    en:"Only the numbers are shown, not names."
   }));
   return wrap;
 }
@@ -1228,15 +1552,21 @@ function renderVoteResultsBlock(counts, isFrozen){
  * ============================================================ */
 function renderUpdatingOrError(isUpdating){
   var card = el("div", {class:"m"});
-  card.appendChild(el("h3", {text:isUpdating ? "페이지를 고치는 중입니다" : "화면을 불러오지 못했습니다"}));
+  card.appendChild(el("h3", {
+    text:isUpdating ? "페이지를 고치는 중입니다" : "화면을 불러오지 못했습니다",
+    en:isUpdating ? "This page is being updated" : "Could not load this page"
+  }));
+  var loadErrorText = state.loadErrorMsg || (isUpdating ? ERROR_MESSAGES.updating : "잠시 뒤 다시 열어 주세요.");
   card.appendChild(el("div", {
     class:isUpdating ? "box warn" : "box danger",
-    text:state.loadErrorMsg || (isUpdating ? ERROR_MESSAGES.updating : "잠시 뒤 다시 열어 주세요.")
+    text:loadErrorText,
+    en:enOf(loadErrorText)
   }));
   card.appendChild(el("button", {
     type:"button",
     class:"btn",
     text:"다시 불러오기",
+    en:"Reload",
     onClick:function(){
       if(state.activeView && state.activeId && state.activeToken){
         openPersonalView(state.activeView, state.activeId, state.activeToken);
@@ -1260,23 +1590,24 @@ function renderSignupForm(){
 
   var card = el("div", {class:"m"});
   card.appendChild(el("h3", {
-    text:selectedEv ? (selectedEv.title + " · " + formatKoreanDate(selectedEv.date)) : (s.eventName || "트랙데이 참가 신청")
+    text:selectedEv ? (selectedEv.title + " · " + formatKoreanDate(selectedEv.date)) : (s.eventName || "트랙데이 참가 신청"),
+    en:selectedEv || s.eventName ? "" : "Track day registration"
   }));
   if(state.formError && state.formErrorTop){
-    card.appendChild(el("div", {class:"box danger", text:state.formError}));
+    card.appendChild(el("div", {class:"box danger", text:state.formError, en:enOf(state.formError)}));
   }
 
-  var periodText = selectedEv
-    ? ("접수 기간: " + selectedEv.openDate + " ~ " + selectedEv.closeDate)
-    : "접수 중인 일정이 없습니다";
-  card.appendChild(el("div", {class:"g", text:periodText}));
+  card.appendChild(selectedEv
+    ? el("div", {class:"g"}, [biLine("접수 기간", "Registration"), ": " + selectedEv.openDate + " ~ " + selectedEv.closeDate])
+    : el("div", {class:"g", text:"접수 중인 일정이 없습니다", en:"No events are open for registration"}));
 
   var mineEntry = el("div", {class:"mine-entry"});
-  mineEntry.appendChild(el("span", {class:"g", text:"이미 신청하셨거나 링크를 잃어버리셨나요?"}));
+  mineEntry.appendChild(el("span", {class:"g", style:"flex:1 1 150px", text:"이미 신청하셨거나 링크를 잃어버리셨나요?", en:"Already registered, or lost your link?"}));
   mineEntry.appendChild(el("button", {
     type:"button",
     class:"b sm",
     text:"내 신청 보기",
+    en:"My registration",
     onClick:function(){
       state.mineLookupMsg = "";
       state.mineLookupError = "";
@@ -1289,9 +1620,10 @@ function renderSignupForm(){
   // Calendar header + month nav
   var calHead = el("div", {class:"cal-head"});
   var h4 = el("h4");
-  h4.appendChild(document.createTextNode("참가 일정 "));
+  h4.appendChild(biLine("참가 일정", "Event date"));
+  h4.appendChild(document.createTextNode(" "));
   h4.appendChild(el("span", {class:"r", text:"*"}));
-  h4.appendChild(document.createTextNode(" · " + state.calYear + "년 " + state.calMonth + "월"));
+  h4.appendChild(biLine(" · " + state.calYear + "년 " + state.calMonth + "월", EN_MONTHS[state.calMonth - 1] + " " + state.calYear));
   calHead.appendChild(h4);
 
   var nav = el("div", {class:"cal-nav"});
@@ -1299,7 +1631,7 @@ function renderSignupForm(){
     type:"button",
     class:"b sm",
     text:"◀",
-    "aria-label":"이전 달",
+    "aria-label":"이전 달 Previous month",
     onClick:function(){
       state.calMonth--;
       if(state.calMonth < 1){ state.calMonth = 12; state.calYear--; }
@@ -1310,7 +1642,7 @@ function renderSignupForm(){
     type:"button",
     class:"b sm",
     text:"▶",
-    "aria-label":"다음 달",
+    "aria-label":"다음 달 Next month",
     onClick:function(){
       state.calMonth++;
       if(state.calMonth > 12){ state.calMonth = 1; state.calYear++; }
@@ -1322,7 +1654,7 @@ function renderSignupForm(){
 
   // Calendar grid
   var cal = el("div", {class:"cal"});
-  DAY_NAMES.forEach(function(dn){ cal.appendChild(el("b", {text:dn})); });
+  DAY_NAMES.forEach(function(dn, di){ cal.appendChild(el("b", {text:dn, en:EN_DAYS[di]})); });
   var firstDay = new Date(state.calYear, state.calMonth - 1, 1).getDay();
   var daysInMonth = new Date(state.calYear, state.calMonth, 0).getDate();
   for(var sp = 0; sp < firstDay; sp++) cal.appendChild(el("span"));
@@ -1361,7 +1693,8 @@ function renderSignupForm(){
           type:"button",
           class:btnCls,
           text:String(d),
-          title:formatKoreanDate(targetEv.date) + " " + targetEv.title + (targetEv.isFull ? " (대기 신청)" : " (남은 자리 " + targetEv.seatsLeft + ")"),
+          title:formatKoreanDate(targetEv.date) + " " + targetEv.title + (targetEv.isFull ? " (대기 신청)" : " (남은 자리 " + targetEv.seatsLeft + ")") +
+            " / " + enDate(targetEv.date) + " (" + (targetEv.isFull ? "waiting list" : enCount(targetEv.seatsLeft, "spot") + " left") + ")",
           onClick:function(){
             state.calendarDayPickerDate = null;
             selectEvent(targetEv);
@@ -1377,7 +1710,7 @@ function renderSignupForm(){
         cal.appendChild(el("button", {
           type:"button",
           class:btnCls,
-          title:formatKoreanDate(dayIso) + " (" + dayEvents.length + "개 행사)",
+          title:formatKoreanDate(dayIso) + " (" + dayEvents.length + "개 행사) / " + enDate(dayIso) + " (" + enCount(dayEvents.length, "event") + ")",
           onClick:function(){
             state.calendarDayPickerDate = dayIso;
             var alreadyOnDay = selectedEv && dayEvents.some(function(e){ return e.id === selectedEv.id; });
@@ -1387,7 +1720,7 @@ function renderSignupForm(){
           }
         }, [
           document.createTextNode(String(dayNum)),
-          el("span", {class:"d-cnt", text:dayEvents.length + "개"})
+          el("span", {class:"d-cnt", text:dayEvents.length + "개", en:"events"})
         ]));
       })(iso, evList, multiCls, d);
     }
@@ -1403,7 +1736,10 @@ function renderSignupForm(){
   if(multiDate){
     var sameDayList = eventsByDate[multiDate];
     var dayBox = el("div", {class:"p", style:"margin-top:8px"});
-    dayBox.appendChild(el("b", {text:formatKoreanDate(multiDate) + " 행사가 " + sameDayList.length + "개 있습니다. 제목을 골라 주세요."}));
+    dayBox.appendChild(el("b", {
+      text:formatKoreanDate(multiDate) + " 행사가 " + sameDayList.length + "개 있습니다. 제목을 골라 주세요.",
+      en:enCount(sameDayList.length, "event") + " on " + enDate(multiDate) + ". Please choose one."
+    }));
     var dayList = el("div", {class:"day-event-list"});
     sameDayList.forEach(function(item){
       var isActiveItem = selectedEv && selectedEv.id === item.id;
@@ -1417,7 +1753,7 @@ function renderSignupForm(){
         }
       }, [
         el("span", {class:"day-event-title", text:item.title}),
-        el("span", {class:item.isFull ? "tag w" : "tag k", text:item.isFull ? "대기 신청" : ("남은 자리 " + item.seatsLeft)})
+        el("span", {class:item.isFull ? "tag w" : "tag k", text:item.isFull ? "대기 신청" : ("남은 자리 " + item.seatsLeft), en:item.isFull ? "Waiting list" : enCount(item.seatsLeft, "spot") + " left"})
       ]));
     });
     dayBox.appendChild(dayList);
@@ -1435,6 +1771,7 @@ function renderSignupForm(){
         type:"button",
         class:active ? "pill active" : "pill",
         text:y + "년 " + m + "월 행사 보기",
+        en:"Show events in " + EN_MONTHS[m - 1] + " " + y,
         onClick:function(){
           state.calYear = y;
           state.calMonth = m;
@@ -1448,23 +1785,30 @@ function renderSignupForm(){
   card.appendChild(el("div", {
     class:"g",
     style:"margin-top:7px",
-    text:"초록: 행사 날 · 노랑: 대기 신청 · 하나만 고를 수 있음"
+    text:"초록: 행사 날 · 노랑: 대기 신청 · 하나만 고를 수 있음",
+    en:"Green: open · Yellow: waiting list · You can choose only one"
   }));
 
   if(selectedEv){
     var evBox = el("div", {class:"box"});
     var line1 = el("div");
     line1.appendChild(el("b", {text:formatKoreanDate(selectedEv.date) + " · " + selectedEv.title}));
-    line1.appendChild(document.createTextNode(" · 참가비 " + formatMoney(selectedEv.fee)));
+    line1.appendChild(biLine(" · 참가비", "Fee"));
+    line1.appendChild(document.createTextNode(" "));
+    line1.appendChild(biMoney(selectedEv.fee));
     if(selectedEv.raised){
       line1.appendChild(document.createTextNode(" (올린 참가비 적용)"));
     }
+    line1.appendChild(enSpan(enDate(selectedEv.date) + (selectedEv.raised ? " · Raised fee applies" : "")));
     evBox.appendChild(line1);
 
     var line2 = el("div", {style:"margin-top:3px"});
     if(selectedEv.isFull){
       line2.appendChild(el("span", {class:"tag w", text:"대기 신청"}));
       line2.appendChild(document.createTextNode(" 정원이 마감되었습니다." + (selectedEv.waitlistCount > 0 ? (" (현재 대기 " + selectedEv.waitlistCount + "명)") : "") + " 운영자 승인 전에는 입금하지 마세요."));
+      line2.appendChild(enSpan("Waiting list · This event is full." +
+        (selectedEv.waitlistCount > 0 ? " (" + enCount(selectedEv.waitlistCount, "person", "people") + " on the waiting list now)" : "") +
+        " Please do not pay before the organizer approves you."));
     } else {
       if(selectedEv.confirmed >= selectedEv.minCount){
         line2.appendChild(document.createTextNode("최소 인원(" + selectedEv.minCount + "명) 달성 · 지금 "));
@@ -1473,49 +1817,55 @@ function renderSignupForm(){
       }
       line2.appendChild(el("b", {text:selectedEv.confirmed + "명"}));
       line2.appendChild(document.createTextNode(" · 남은 자리 " + selectedEv.seatsLeft));
+      line2.appendChild(enSpan((selectedEv.confirmed >= selectedEv.minCount
+        ? "Minimum of " + selectedEv.minCount + " reached"
+        : "Runs with " + selectedEv.minCount + " or more paid participants") +
+        " · " + selectedEv.confirmed + " paid now · " + enCount(selectedEv.seatsLeft, "spot") + " left"));
     }
     evBox.appendChild(line2);
 
     if(selectedEv.isFull){
-      evBox.appendChild(el("div", {class:"g", style:"margin-top:4px", text:"대기 신청 상태에서는 언제든 취소하실 수 있습니다."}));
+      evBox.appendChild(el("div", {class:"g", style:"margin-top:4px", text:"대기 신청 상태에서는 언제든 취소하실 수 있습니다.", en:"You can cancel at any time while on the waiting list."}));
       if(selectedEv.isAfterRefundDeadline){
-        evBox.appendChild(el("div", {class:"r", style:"margin-top:3px;font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 운영자 승인 후에는 취소하거나 환불받을 수 없습니다. (운영자 사유 환불 제외)"}));
+        evBox.appendChild(el("div", {class:"r", style:"margin-top:3px;font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 운영자 승인 후에는 취소하거나 환불받을 수 없습니다. (운영자 사유 환불 제외)", en:"The refund period for this event has passed. You cannot cancel or get a refund after the organizer approves you. (Except refunds for organizer reasons)"}));
       } else {
-        evBox.appendChild(el("div", {class:"g", style:"margin-top:3px", text:"승인 후에는 " + formatRefundDaysText(s.refundDays) + "(" + formatKoreanDateShort(selectedEv.refundLastDate) + ")까지 환불 가능합니다."}));
+        evBox.appendChild(el("div", {class:"g", style:"margin-top:3px", text:"승인 후에는 " + formatRefundDaysText(s.refundDays) + "(" + formatKoreanDateShort(selectedEv.refundLastDate) + ")까지 환불 가능합니다.", en:"After approval, refundable until " + enRefundDays(s.refundDays) + " (" + enDateShort(selectedEv.refundLastDate) + ")."}));
       }
     } else if(selectedEv.isAfterRefundDeadline){
-      evBox.appendChild(el("div", {class:"r", style:"margin-top:4px;font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다. (운영자 사유 환불 제외)"}));
+      evBox.appendChild(el("div", {class:"r", style:"margin-top:4px;font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다. (운영자 사유 환불 제외)", en:"The refund period for this event has passed. You cannot cancel or get a refund after registering. (Except refunds for organizer reasons)"}));
     } else {
-      evBox.appendChild(el("div", {class:"g", style:"margin-top:4px", text:formatRefundDaysText(s.refundDays) + "(" + formatKoreanDateShort(selectedEv.refundLastDate) + ")까지 환불 가능합니다."}));
+      evBox.appendChild(el("div", {class:"g", style:"margin-top:4px", text:formatRefundDaysText(s.refundDays) + "(" + formatKoreanDateShort(selectedEv.refundLastDate) + ")까지 환불 가능합니다.", en:"Refundable until " + enRefundDays(s.refundDays) + " (" + enDateShort(selectedEv.refundLastDate) + ")."}));
     }
     card.appendChild(evBox);
 
     if(held){
-      card.appendChild(el("div", {class:"box danger", text:ERROR_MESSAGES.held}));
+      card.appendChild(el("div", {class:"box danger", text:ERROR_MESSAGES.held, en:enOf(ERROR_MESSAGES.held)}));
     } else if(selectedEv.voteState === "open"){
       var voteBox = el("div", {class:"box warn"});
       voteBox.appendChild(el("div", {
-        text:"지금 참가비를 " + formatMoney(selectedEv.voteProposedFee) + "으로 올릴지 투표 중입니다. (투표 마감: " + formatVoteDeadlineKorean(selectedEv.voteDeadline) + ")"
+        text:"지금 참가비를 " + formatMoney(selectedEv.voteProposedFee) + "으로 올릴지 투표 중입니다. (투표 마감: " + formatVoteDeadlineKorean(selectedEv.voteDeadline) + ")",
+        en:"A vote is open now on raising the fee to " + enMoney(selectedEv.voteProposedFee) + ". (Vote closes: " + enDeadline(selectedEv.voteDeadline) + ")"
       }));
       if(selectedEv.voteSilenceNotice){
-        voteBox.appendChild(el("div", {style:"margin-top:6px"}, [el("b", {text:selectedEv.voteSilenceNotice})]));
+        voteBox.appendChild(el("div", {style:"margin-top:6px"}, [el("b", {text:selectedEv.voteSilenceNotice, en:enOf(selectedEv.voteSilenceNotice)})]));
       }
       if(!selectedEv.isFull){
         voteBox.appendChild(el("div", {
           style:"margin-top:4px",
-          text:"지금 신청하시면 우선 현재 참가비(" + formatMoney(selectedEv.fee) + ")로 접수되며, 신청 완료 화면과 내 신청 보기에서 투표하실 수 있습니다."
+          text:"지금 신청하시면 우선 현재 참가비(" + formatMoney(selectedEv.fee) + ")로 접수되며, 신청 완료 화면과 내 신청 보기에서 투표하실 수 있습니다.",
+          en:"If you register now, you are first registered at the current fee (" + enMoney(selectedEv.fee) + "), and you can vote on the completion screen or in My registration."
         }));
       }
       card.appendChild(voteBox);
     } else if(selectedEv.voteState === "closed"){
-      card.appendChild(el("div", {class:"box danger", text:"참가비를 정하는 중이라 잠시 신청을 받지 않습니다."}));
+      card.appendChild(el("div", {class:"box danger", text:"참가비를 정하는 중이라 잠시 신청을 받지 않습니다.", en:enOf("참가비를 정하는 중이라 잠시 신청을 받지 않습니다.")}));
     }
   } else {
-    card.appendChild(el("div", {class:"box warn", text:"현재 신청할 수 있는 열린 일정이 없습니다."}));
+    card.appendChild(el("div", {class:"box warn", text:"현재 신청할 수 있는 열린 일정이 없습니다.", en:"There are no open events you can register for right now."}));
   }
 
   // Applicant Form
-  card.appendChild(el("h4", {text:"참가하시는 분"}));
+  card.appendChild(el("h4", {text:"참가하시는 분", enLine:"Participant"}));
   var hpInput = el("input", {
     type:"text",
     name:"extra_website",
@@ -1593,10 +1943,11 @@ function renderSignupForm(){
     }
   });
 
-  function addField(labelText, helperText, key, type, placeholder, maxLen, isRequired){
+  // labelEn stands on the same line, belowEn under the label
+  function addField(labelText, labelEn, helperText, belowEn, key, type, placeholder, maxLen, isRequired){
     var fwrap = el("div", {class:"field"});
     var lbl = el("label");
-    lbl.appendChild(document.createTextNode(labelText));
+    lbl.appendChild(biLine(labelText, labelEn));
     if(isRequired !== false){
       lbl.appendChild(document.createTextNode(" "));
       lbl.appendChild(el("span", {class:"r", text:"*"}));
@@ -1605,6 +1956,7 @@ function renderSignupForm(){
       lbl.appendChild(document.createTextNode(" "));
       lbl.appendChild(el("span", {class:"g", text:helperText}));
     }
+    if(belowEn) lbl.appendChild(enSpan(belowEn));
     var inp = el("input", {
       class:"f",
       type:type || "text",
@@ -1619,9 +1971,9 @@ function renderSignupForm(){
     form.appendChild(fwrap);
   }
 
-  addField("이름", "", "name", "text", "예: 김체험", 40, true);
-  addField("입금자 이름 (신청자와 다를 때만)", "선택", "depositorName", "text", "신청자와 같으면 비워 두세요", 40, false);
-  addField("연락처", "", "phone", "tel", "예: 010-0000-0000", 20, true);
+  addField("이름", "Full name", "", "", "name", "text", "예: 김체험 / Alex Kim", 40, true);
+  addField("입금자 이름 (신청자와 다를 때만)", "", "선택", "Name on the bank transfer, if different (optional)", "depositorName", "text", "신청자와 같으면 비워 두세요", 40, false);
+  addField("연락처", "Phone", "", "", "phone", "tel", "예: 010-0000-0000 / +1 000 000 0000", 20, true);
 
   // Resident number field right after 연락처 when event rrn is {keyId, pub} (Section 12)
   if(needsRrn){
@@ -1631,6 +1983,7 @@ function renderSignupForm(){
     rrnLbl.appendChild(el("span", {class:"r", text:"*"}));
     rrnLbl.appendChild(document.createTextNode(" "));
     rrnLbl.appendChild(el("span", {class:"g", text:"숫자 13자리 · 브라우저에서 바로 암호화됩니다"}));
+    rrnLbl.appendChild(enSpan("Resident registration number · 13 digits, encrypted right in your browser"));
     var rrnInp = el("input", {
       class:"f mono",
       type:"text",
@@ -1640,7 +1993,7 @@ function renderSignupForm(){
       autocapitalize:"off",
       spellcheck:"false",
       maxlength:14,
-      placeholder:"숫자 13자리",
+      placeholder:"숫자 13자리 / 13 digits",
       value:state.formDraft.rrnPlain,
       onInput:function(ev){ state.formDraft.rrnPlain = ev.target.value; }
     });
@@ -1649,12 +2002,13 @@ function renderSignupForm(){
     form.appendChild(rrnWrap);
 
     if(!WEBCRYPTO_AVAILABLE){
-      form.appendChild(el("div", {class:"box danger", text:"다른 브라우저에서 열어 주세요."}));
+      form.appendChild(el("div", {class:"box danger", text:"다른 브라우저에서 열어 주세요.", en:enOf("다른 브라우저에서 열어 주세요.")}));
     }
 
     var rrnConsentBox = el("div", {class:"box"});
     rrnConsentBox.appendChild(el("div", {
-      text:"주민등록번호 수집·이용 동의 (필수) · 보험(공제) 가입을 위해 " + insurerLabel + "에 전달하는 데만 쓰고, 가입이 끝나면 바로 지웁니다."
+      text:"주민등록번호 수집·이용 동의 (필수) · 보험(공제) 가입을 위해 " + insurerLabel + "에 전달하는 데만 쓰고, 가입이 끝나면 바로 지웁니다.",
+      en:enRrnConsent(s.insurerName)
     }));
     var rrnCLbl = el("label", {class:"consent-label"});
     rrnCLbl.appendChild(el("input", {
@@ -1662,35 +2016,40 @@ function renderSignupForm(){
       checked:state.formDraft.rrnConsent,
       onChange:function(ev){ state.formDraft.rrnConsent = ev.target.checked; }
     }));
-    rrnCLbl.appendChild(document.createTextNode("동의합니다"));
+    rrnCLbl.appendChild(el("span", {text:"동의합니다", enLine:"I agree"}));
     rrnConsentBox.appendChild(rrnCLbl);
     form.appendChild(rrnConsentBox);
   }
 
-  addField("이메일", "접수·확정 안내용", "email", "email", "예: sample@example.com", 100, true);
-  addField("주소", "", "address", "text", "예: 예시시 예시구", 120, true);
-  addField("팀명", "개인이면 \"개인\"", "team", "text", "개인", 40, true);
+  addField("이메일", "Email", "접수·확정 안내용", "For registration and confirmation notices", "email", "email", "예: sample@example.com", 100, true);
+  addField("주소", "Address", "", "", "address", "text", "예: 예시시 예시구", 120, true);
+  addField("팀명", "Team", "개인이면 \"개인\"", "No team? Enter \"Individual\"", "team", "text", "개인", 40, true);
 
   form.appendChild(hpInput);
 
   // General insurance box is omitted when RRN field is shown (Section 12)
   if(!needsRrn){
     var insBox = el("div", {class:"box"});
-    insBox.appendChild(el("b", {text:"보험(공제) 안내"}));
+    insBox.appendChild(el("b", {text:"보험(공제) 안내", enLine:"Insurance"}));
     insBox.appendChild(el("div", {
-      text:"단체보험(공제) 가입에 필요한 정보는 별도 안내에 따라 처리됩니다."
+      text:"단체보험(공제) 가입에 필요한 정보는 별도 안내에 따라 처리됩니다.",
+      en:"Details needed for group insurance will be handled as announced separately."
     }));
     form.appendChild(insBox);
   }
 
   // Consent 1
   var c1Box = el("div", {class:"box"});
-  c1Box.appendChild(el("b", {text:"개인정보 수집·이용 동의 (필수)"}));
+  c1Box.appendChild(el("b", {text:"개인정보 수집·이용 동의 (필수)", en:"Consent to collect and use personal data (required)"}));
   var retentionSentence = needsRrn
     ? "주민등록번호는 보험(공제) 가입이 끝나면 바로, 나머지는 행사와 환불이 끝나면 지웁니다."
     : "수집한 정보는 행사와 환불이 끝나면 지웁니다.";
   c1Box.appendChild(el("div", {
-    text:"참가 접수, 보험(공제) 가입, 안내에 씁니다. " + retentionSentence + " 동의하지 않으실 수 있으나, 그러면 신청할 수 없습니다."
+    text:"참가 접수, 보험(공제) 가입, 안내에 씁니다. " + retentionSentence + " 동의하지 않으실 수 있으나, 그러면 신청할 수 없습니다.",
+    en:"Used for registration, insurance and event notices. " + (needsRrn
+      ? "Your resident registration number is deleted as soon as insurance enrollment is finished, and the rest after the event and any refunds are finished."
+      : "The information collected is deleted after the event and any refunds are finished.") +
+      " You may decline, but then you cannot register."
   }));
   var c1Label = el("label", {class:"consent-label"});
   c1Label.appendChild(el("input", {
@@ -1698,16 +2057,18 @@ function renderSignupForm(){
     checked:state.formDraft.consent1,
     onChange:function(ev){ state.formDraft.consent1 = ev.target.checked; }
   }));
-  c1Label.appendChild(document.createTextNode("동의합니다"));
+  c1Label.appendChild(el("span", {text:"동의합니다", enLine:"I agree"}));
   c1Box.appendChild(c1Label);
   form.appendChild(c1Box);
 
   // Consent 2
   var c2Box = el("div", {class:"box"});
-  c2Box.appendChild(el("b", {text:"보험(공제)사에 전달 동의 (필수)"}));
+  c2Box.appendChild(el("b", {text:"보험(공제)사에 전달 동의 (필수)", en:"Consent to share with the insurer (required)"}));
   var sharedItems = needsRrn ? "이름, 연락처, 주민등록번호" : "이름, 연락처";
   c2Box.appendChild(el("div", {
-    text:"보험(공제) 가입을 위해 " + insurerLabel + "에 " + sharedItems + "를 전달합니다."
+    text:"보험(공제) 가입을 위해 " + insurerLabel + "에 " + sharedItems + "를 전달합니다.",
+    en:(needsRrn ? "Your name, phone number and resident registration number are" : "Your name and phone number are") +
+      " given to " + enInsurer(s.insurerName) + " to arrange insurance coverage."
   }));
   var c2Label = el("label", {class:"consent-label"});
   c2Label.appendChild(el("input", {
@@ -1715,15 +2076,16 @@ function renderSignupForm(){
     checked:state.formDraft.consent2,
     onChange:function(ev){ state.formDraft.consent2 = ev.target.checked; }
   }));
-  c2Label.appendChild(document.createTextNode("동의합니다"));
+  c2Label.appendChild(el("span", {text:"동의합니다", enLine:"I agree"}));
   c2Box.appendChild(c2Label);
   form.appendChild(c2Box);
 
   // Consent 3
   var c3Box = el("div", {class:"box"});
-  c3Box.appendChild(el("b", {text:"인원 미달 투표 및 환불 규정 동의 (필수)"}));
+  c3Box.appendChild(el("b", {text:"인원 미달 투표 및 환불 규정 동의 (필수)", en:"Consent to the low-turnout vote and refund rules (required)"}));
   c3Box.appendChild(el("div", {
-    text:"인원이 모자라면 참가비를 올릴지 하루 동안 투표합니다. 안내받은 날 투표하지 않으면 오른 참가비로 참가하는 것으로 처리됩니다. 환불은 " + formatRefundDaysText(s.refundDays) + "까지만 됩니다."
+    text:"인원이 모자라면 참가비를 올릴지 하루 동안 투표합니다. 안내받은 날 투표하지 않으면 오른 참가비로 참가하는 것으로 처리됩니다. 환불은 " + formatRefundDaysText(s.refundDays) + "까지만 됩니다.",
+    en:"If too few people join, we hold a one-day vote on raising the fee. If you are notified and do not vote that day, you are counted as joining at the higher fee. Refunds only up to " + enRefundDays(s.refundDays) + "."
   }));
   var c3Label = el("label", {class:"consent-label"});
   c3Label.appendChild(el("input", {
@@ -1731,22 +2093,26 @@ function renderSignupForm(){
     checked:state.formDraft.consent3,
     onChange:function(ev){ state.formDraft.consent3 = ev.target.checked; }
   }));
-  c3Label.appendChild(document.createTextNode("동의합니다"));
+  c3Label.appendChild(el("span", {text:"동의합니다", enLine:"I agree"}));
   c3Box.appendChild(c3Label);
   form.appendChild(c3Box);
 
   if(selectedEv && selectedEv.isAfterRefundDeadline){
     var arBox = el("div", {class:"box danger"});
-    arBox.appendChild(el("b", {text:"환불 불가 안내 확인 (필수)"}));
+    arBox.appendChild(el("b", {text:"환불 불가 안내 확인 (필수)", en:"No refund: please confirm (required)"}));
     arBox.appendChild(el("div", {
       style:"margin-top:3px",
       text:selectedEv.isFull
         ? "환불 가능 기간이 지난 행사입니다. 대기 신청 상태에서는 언제든 취소할 수 있으나, 운영자 승인 후에는 취소하거나 환불받을 수 없습니다."
-        : "환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다."
+        : "환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다.",
+      en:selectedEv.isFull
+        ? "The refund period for this event has passed. You can cancel at any time while on the waiting list, but after the organizer approves you, you cannot cancel or get a refund."
+        : "The refund period for this event has passed. You cannot cancel or get a refund after registering."
     }));
     arBox.appendChild(el("div", {
       style:"margin-top:3px",
-      text:"단, 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다."
+      text:"단, 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다.",
+      en:"However, refunds for organizer reasons, such as the event being canceled, still apply."
     }));
     var arLabel = el("label", {class:"consent-label"});
     arLabel.appendChild(el("input", {
@@ -1754,33 +2120,35 @@ function renderSignupForm(){
       checked:state.formDraft.afterRefundConsent,
       onChange:function(ev){ state.formDraft.afterRefundConsent = ev.target.checked; }
     }));
-    arLabel.appendChild(document.createTextNode("확인하고 동의합니다"));
+    arLabel.appendChild(el("span", {text:"확인하고 동의합니다", enLine:"I understand and agree"}));
     arBox.appendChild(arLabel);
     form.appendChild(arBox);
   }
 
   var detailNotice = el("div", {class:"box warn"});
   detailNotice.appendChild(el("b", {
-    text:"이메일이나 연락처를 잘못 적으시면 입금 안내와 행사 안내를 받으실 수 없습니다. 일부러 사실과 다르게 적으신 경우 다음 행사 참가가 제한될 수 있습니다."
+    text:"이메일이나 연락처를 잘못 적으시면 입금 안내와 행사 안내를 받으실 수 없습니다. 일부러 사실과 다르게 적으신 경우 다음 행사 참가가 제한될 수 있습니다.",
+    en:"Please check your email and phone. If they are wrong, you will not receive payment or event information. If you give false details on purpose, you may be restricted from joining future events."
   }));
   form.appendChild(detailNotice);
 
   if(state.formError && !state.formErrorTop){
-    form.appendChild(el("div", {class:"box danger", text:state.formError}));
+    form.appendChild(el("div", {class:"box danger", text:state.formError, en:enOf(state.formError)}));
   }
 
   form.appendChild(el("button", {
     type:"submit",
     class:"btn",
     text:(selectedEv && selectedEv.isFull) ? "대기 신청하기" : "신청하기",
+    en:(selectedEv && selectedEv.isFull) ? "Join the waiting list" : "Register",
     disabled:!selectedEv || held || selectedEv.voteState === "closed" || (needsRrn && !WEBCRYPTO_AVAILABLE)
   }));
   card.appendChild(form);
 
   if(s.contactLink){
     var qBox = el("div", {class:"box"});
-    qBox.appendChild(el("b", {text:"궁금한 점이 있으신가요?"}));
-    qBox.appendChild(el("div", {text:"오픈톡에 들어와서 질문해 주세요."}));
+    qBox.appendChild(el("b", {text:"궁금한 점이 있으신가요?", enLine:"Questions?"}));
+    qBox.appendChild(el("div", {text:"오픈톡에 들어와서 질문해 주세요.", en:"Ask us in the KakaoTalk open chat."}));
     qBox.appendChild(el("b", {text:s.contactLink}));
     card.appendChild(qBox);
   }
@@ -1805,52 +2173,53 @@ function renderSignupConfirm(){
   }
   var needsRrn = eventNeedsRrn(selectedEv);
   var rrnDisplay = state.signupRetry && state.signupRetry.rrn
-    ? "(암호화 완료 · 다시 시도 준비됨)"
+    ? bi("(암호화 완료 · 다시 시도 준비됨)", "(Encrypted · ready to try again)")
     : (needsRrn ? maskRrnDigits(state.formDraft.rrnPlain) : "");
 
   var card = el("div", {class:"m"});
-  card.appendChild(el("h3", {text:"입력하신 내용을 확인해 주세요"}));
+  card.appendChild(el("h3", {text:"입력하신 내용을 확인해 주세요", en:"Please check your details"}));
   card.appendChild(el("div", {
     class:"g",
-    text:"이메일과 연락처에 오타가 없는지 한 번 더 확인하신 뒤 신청해 주세요."
+    text:"이메일과 연락처에 오타가 없는지 한 번 더 확인하신 뒤 신청해 주세요.",
+    en:"Please check your email and phone once more for typos before you submit."
   }));
 
   var evBox = el("div", {class:"box"});
-  evBox.appendChild(el("b", {text:formatKoreanDateFull(selectedEv.date) + " · " + selectedEv.title}));
+  evBox.appendChild(el("b", {text:formatKoreanDateFull(selectedEv.date) + " · " + selectedEv.title, en:enDate(selectedEv.date)}));
   if(selectedEv.isFull){
-    evBox.appendChild(el("div", {style:"margin-top:4px"}, [
+    evBox.appendChild(el("div", {style:"margin-top:4px", en:"Waiting list · This event is full, so you will be put on the waiting list. Please do not pay yet."}, [
       el("span", {class:"tag w", text:"대기 신청"}),
       document.createTextNode(" 정원이 마감되어 대기 신청으로 접수됩니다. 아직 입금하지 마세요.")
     ]));
   } else {
-    evBox.appendChild(el("div", {class:"g", style:"margin-top:3px", text:"참가비 " + formatMoney(selectedEv.fee)}));
+    evBox.appendChild(el("div", {class:"g", style:"margin-top:3px"}, [biLine("참가비", "Fee"), " ", biMoney(selectedEv.fee)]));
   }
   card.appendChild(evBox);
 
   var bigBox = el("div", {class:"box warn"});
-  bigBox.appendChild(el("div", {class:"g", text:"이메일"}));
+  bigBox.appendChild(el("div", {class:"g", text:"이메일", enLine:"Email"}));
   bigBox.appendChild(el("div", {class:"review-big", text:state.formDraft.email.trim()}));
-  bigBox.appendChild(el("div", {class:"g", style:"margin-top:10px", text:"연락처"}));
+  bigBox.appendChild(el("div", {class:"g", style:"margin-top:10px", text:"연락처", enLine:"Phone"}));
   bigBox.appendChild(el("div", {class:"review-big", text:state.formDraft.phone.trim()}));
   card.appendChild(bigBox);
 
   var otherBox = el("div", {class:"box"});
   var dl = el("dl", {class:"kv"});
-  function addRow(k, v){ dl.appendChild(el("dt", {text:k})); dl.appendChild(el("dd", {text:v})); }
-  addRow("이름", state.formDraft.name.trim());
+  function addRow(k, kEn, v){ dl.appendChild(el("dt", {text:k, enLine:kEn})); dl.appendChild(el("dd", {}, [v])); }
+  addRow("이름", "Name", state.formDraft.name.trim());
   if(state.formDraft.depositorName.trim()){
-    addRow("입금자 이름", state.formDraft.depositorName.trim());
+    addRow("입금자 이름", "Bank transfer name", state.formDraft.depositorName.trim());
   }
   if(needsRrn){
-    addRow("주민번호", rrnDisplay);
+    addRow("주민번호", "Resident reg. No.", rrnDisplay);
   }
-  addRow("주소", state.formDraft.address.trim());
-  addRow("팀명", state.formDraft.team.trim());
+  addRow("주소", "Address", state.formDraft.address.trim());
+  addRow("팀명", "Team", state.formDraft.team.trim());
   otherBox.appendChild(dl);
   card.appendChild(otherBox);
 
   if(state.formError){
-    card.appendChild(el("div", {class:"box danger", text:state.formError}));
+    card.appendChild(el("div", {class:"box danger", text:state.formError, en:enOf(state.formError)}));
   }
 
   function handleFinalSubmit(){
@@ -1926,7 +2295,7 @@ function renderSignupConfirm(){
         if(res.code === "changed"){
           state.signupRetry = null;
           clearSignupRrnPlain();
-          backToForm(errMsg(res) + " 바뀐 내용을 확인한 뒤 다시 신청해 주세요.");
+          backToForm(errMsg(res) + CHANGED_TAIL);
           loadPublicData("form");
           return;
         }
@@ -1962,6 +2331,7 @@ function renderSignupConfirm(){
     class:"btn",
     disabled:state.busy,
     text:state.busy ? "신청을 저장하는 중..." : (state.signupRetry ? "다시 시도하기" : "이대로 신청하기"),
+    en:state.busy ? "Saving your registration..." : (state.signupRetry ? "Try again" : "Submit"),
     onClick:handleFinalSubmit
   }));
 
@@ -1970,6 +2340,7 @@ function renderSignupConfirm(){
     class:"btn secondary",
     disabled:state.busy,
     text:"고치기",
+    en:"Edit",
     onClick:function(){
       state.formError = "";
       state.signupRetry = null;
@@ -1987,20 +2358,27 @@ function renderSignupResult(){
   var mailWaiting = !!(r.mailWaiting || r.mailStatus === "대기" || r.signupMailFailed || r.mailStatus === "실패");
 
   var card = el("div", {class:"m"});
-  card.appendChild(el("h3", {text:isWaitlist ? "대기 신청을 받았습니다" : "신청을 받았습니다"}));
+  card.appendChild(el("h3", {
+    text:isWaitlist ? "대기 신청을 받았습니다" : "신청을 받았습니다",
+    en:isWaitlist ? "Waiting list request received" : "Registration received"
+  }));
 
   if(isWaitlist){
     var wlBox = el("div", {class:"box warn"});
-    wlBox.appendChild(el("b", {text:"대기 신청으로 접수되었습니다. 아직 입금하지 마세요."}));
+    wlBox.appendChild(el("b", {text:"대기 신청으로 접수되었습니다. 아직 입금하지 마세요.", en:"You are on the waiting list. Please do not pay yet."}));
     wlBox.appendChild(el("div", {
       style:"margin-top:4px",
-      text:"정원이 마감되어 대기 명단에 올라갔으며, 운영자가 승인하면 참가가 결정됩니다. 승인 시 입금 안내를 메일로 보내 드립니다."
+      text:"정원이 마감되어 대기 명단에 올라갔으며, 운영자가 승인하면 참가가 결정됩니다. 승인 시 입금 안내를 메일로 보내 드립니다.",
+      en:"The event is full, so you were added to the waiting list. You can join once the organizer approves you, and we will then email you the payment details."
     }));
     wlBox.appendChild(el("div", {
       style:"margin-top:4px",
       text:mailWaiting
         ? "안내 메일이 아직 나가지 않았거나 대기 중입니다. 신청번호를 메모해 두시고, 나중에 신청 화면의 '내 신청 보기'에서 링크를 다시 받으실 수 있습니다."
-        : "같은 내용과 '내 신청 보기' 링크를 신청할 때 적은 메일로 보내 드렸습니다."
+        : "같은 내용과 '내 신청 보기' 링크를 신청할 때 적은 메일로 보내 드렸습니다.",
+      en:mailWaiting
+        ? "The email with these details has not been sent yet or is waiting to be sent. Please write down your registration number. You can get the link again later from \"My registration\" on the registration page."
+        : "We emailed these details and your \"My registration\" link to the address you registered with."
     }));
     card.appendChild(wlBox);
   } else {
@@ -2008,36 +2386,38 @@ function renderSignupResult(){
       class:mailWaiting ? "box warn" : "box ok",
       text:mailWaiting
         ? "신청은 저장되었으나 안내 메일이 아직 대기 중이거나 보내지 못했습니다. 아래 입금 안내를 꼭 복사해 두세요. 입금이 확인되면 참가가 확정됩니다."
-        : "입금이 확인되면 참가가 확정됩니다. 아래 입금 안내와 '내 신청 보기' 링크를 신청할 때 적은 메일로도 보내 드렸습니다."
+        : "입금이 확인되면 참가가 확정됩니다. 아래 입금 안내와 '내 신청 보기' 링크를 신청할 때 적은 메일로도 보내 드렸습니다.",
+      en:mailWaiting
+        ? "Your registration was saved, but the email with these details is still waiting or could not be sent. Please be sure to copy the payment details below. Your spot is confirmed once we receive your payment."
+        : "Your spot is confirmed once we receive your payment. We also emailed the payment details below and your \"My registration\" link to the address you registered with."
     }));
   }
 
-  card.appendChild(el("h4", {text:"신청 내용"}));
+  card.appendChild(el("h4", {text:"신청 내용", enLine:"Registration details"}));
   var dl1 = el("dl", {class:"kv"});
-  function addKv(dl, k, v, bold){
-    dl.appendChild(el("dt", {text:k}));
-    var dd = el("dd");
-    dd.appendChild(bold ? el("b", {text:v}) : document.createTextNode(v));
-    dl.appendChild(dd);
+  // v: a text, or a node made with bi() or biLine()
+  function addKv(dl, k, kEn, v, bold){
+    dl.appendChild(el("dt", {text:k, enLine:kEn}));
+    dl.appendChild(el("dd", {}, [bold ? el("b", {}, [v]) : v]));
   }
-  addKv(dl1, "신청번호", r.id || "", false);
-  addKv(dl1, "행사", r.eventTitle || "", false);
-  addKv(dl1, "날짜", formatKoreanDate(r.date), false);
-  addKv(dl1, "팀명", r.team || "", false);
+  addKv(dl1, "신청번호", "No.", r.id || "", false);
+  addKv(dl1, "행사", "Event", r.eventTitle || "", false);
+  addKv(dl1, "날짜", "Date", bi(formatKoreanDate(r.date), enDate(r.date)), false);
+  addKv(dl1, "팀명", "Team", r.team || "", false);
   if(r.depositorName){
-    addKv(dl1, "입금자", r.depositorName, false);
+    addKv(dl1, "입금자", "Payer", r.depositorName, false);
   }
-  addKv(dl1, "상태", r.status || "", true);
+  addKv(dl1, "상태", "Status", biLine(r.status || "", enStatus(r.status)), true);
   card.appendChild(dl1);
 
   if(!isWaitlist && r.status === "입금 대기" && r.account){
-    card.appendChild(el("h4", {text:"입금 안내"}));
+    card.appendChild(el("h4", {text:"입금 안내", enLine:"Payment"}));
     var payBox = el("div", {class:"box"});
     var dl2 = el("dl", {class:"kv"});
-    addKv(dl2, "참가비", formatMoney(r.fee), false);
-    addKv(dl2, "계좌", (r.bank || "") + " " + (r.account || ""), false);
-    addKv(dl2, "예금주", r.holder || "", false);
-    addKv(dl2, "기한", r.dueText || (r.depositDeadline ? formatKoreanDateFull(r.depositDeadline) + "까지" : ""), false);
+    addKv(dl2, "참가비", "Fee", biMoney(r.fee), false);
+    addKv(dl2, "계좌", "Account", (r.bank || "") + " " + (r.account || ""), false);
+    addKv(dl2, "예금주", "Holder", r.holder || "", false);
+    addKv(dl2, "기한", "Due", bi(r.dueText || (r.depositDeadline ? formatKoreanDateFull(r.depositDeadline) + "까지" : ""), enDue(r.dueText, r.depositDeadline)), false);
     payBox.appendChild(dl2);
 
     var copyText = buildDepositCopyText(r);
@@ -2045,11 +2425,12 @@ function renderSignupResult(){
     fallbackBox.appendChild(el("div", {
       class:"g",
       style:"margin-bottom:4px",
-      text:"자동 복사가 막혀 있습니다. 아래 내용을 직접 선택해 복사해 주세요."
+      text:"자동 복사가 막혀 있습니다. 아래 내용을 직접 선택해 복사해 주세요.",
+      en:"Automatic copy is blocked. Please select the text below and copy it."
     }));
     var fallbackTa = el("textarea", {
       class:"f mono",
-      rows:"8",
+      rows:"17",
       readonly:true,
       value:copyText,
       onClick:function(){ this.select(); }
@@ -2068,6 +2449,7 @@ function renderSignupResult(){
       type:"button",
       class:"b s",
       text:"입금 안내 복사",
+      enLine:"Copy",
       onClick:function(){
         if(navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
           navigator.clipboard.writeText(copyText).then(function(){
@@ -2088,42 +2470,44 @@ function renderSignupResult(){
     card.appendChild(payBox);
   }
 
-  card.appendChild(el("h4", {text:"취소·환불"}));
+  card.appendChild(el("h4", {text:"취소·환불", enLine:"Cancellation and refund"}));
   var refDiv = el("div", {class:"g"});
   if(isWaitlist){
-    refDiv.appendChild(el("div", {text:"대기 신청 상태에서는 아직 입금 전이므로 언제든 '내 신청 보기'에서 취소하실 수 있습니다."}));
+    refDiv.appendChild(el("div", {text:"대기 신청 상태에서는 아직 입금 전이므로 언제든 '내 신청 보기'에서 취소하실 수 있습니다.", en:"While on the waiting list you have not paid yet, so you can cancel at any time in My registration."}));
     if(r.isAfterRefundDeadline){
-      refDiv.appendChild(el("div", {class:"r", style:"margin-top:3px;font-weight:600", text:"단, 환불 가능 기간이 지난 행사이므로 운영자 승인 후에는 취소하거나 환불받을 수 없습니다. 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다."}));
+      refDiv.appendChild(el("div", {class:"r", style:"margin-top:3px;font-weight:600", text:"단, 환불 가능 기간이 지난 행사이므로 운영자 승인 후에는 취소하거나 환불받을 수 없습니다. 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다.", en:"However, the refund period for this event has passed, so you cannot cancel or get a refund after the organizer approves you. Refunds for organizer reasons, such as the event being canceled, still apply."}));
     } else if(r.refundLastDate){
-      refDiv.appendChild(el("div", {style:"margin-top:3px", text:"운영자 승인 후에는 " + formatRefundDaysText(r.refundDays) + "(" + formatKoreanDateShort(r.refundLastDate) + ")까지 환불됩니다."}));
+      refDiv.appendChild(el("div", {style:"margin-top:3px", text:"운영자 승인 후에는 " + formatRefundDaysText(r.refundDays) + "(" + formatKoreanDateShort(r.refundLastDate) + ")까지 환불됩니다.", en:"After the organizer approves you, refundable until " + enRefundDays(r.refundDays) + " (" + enDateShort(r.refundLastDate) + ")."}));
     }
   } else if(r.isAfterRefundDeadline){
-    refDiv.appendChild(el("div", {class:"r", style:"font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다. 단, 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다."}));
+    refDiv.appendChild(el("div", {class:"r", style:"font-weight:600", text:"환불 가능 기간이 지난 행사입니다. 신청 뒤에는 취소하거나 환불받을 수 없습니다. 단, 행사 취소 등 운영자 사유로 인한 환불은 그대로 적용됩니다.", en:"The refund period for this event has passed. You cannot cancel or get a refund after registering. However, refunds for organizer reasons, such as the event being canceled, still apply."}));
   } else if(r.refundLastDate){
-    refDiv.appendChild(el("div", {text:formatRefundDaysText(r.refundDays) + "까지 환불됩니다. (" + formatKoreanDateShort(r.date) + " 행사는 " + formatKoreanDateShort(r.refundLastDate) + "까지)"}));
+    refDiv.appendChild(el("div", {text:formatRefundDaysText(r.refundDays) + "까지 환불됩니다. (" + formatKoreanDateShort(r.date) + " 행사는 " + formatKoreanDateShort(r.refundLastDate) + "까지)", en:"Refundable until " + enRefundDays(r.refundDays) + ". (For the " + enDateShort(r.date) + " event: until " + enDateShort(r.refundLastDate) + ")"}));
   }
   card.appendChild(refDiv);
 
   if(r.contactLink){
-    card.appendChild(el("h4", {text:"문의"}));
+    card.appendChild(el("h4", {text:"문의", enLine:"Questions"}));
     var contactDiv = el("div", {class:"g"});
-    contactDiv.appendChild(el("div", {text:"궁금한 점은 오픈톡에 들어와서 질문해 주세요."}));
+    contactDiv.appendChild(el("div", {text:"궁금한 점은 오픈톡에 들어와서 질문해 주세요.", en:"If you have questions, ask us in the KakaoTalk open chat."}));
     contactDiv.appendChild(el("b", {text:r.contactLink}));
     card.appendChild(contactDiv);
   }
 
   if(r.voteOpen && (r.voteToken || r.mineToken)){
     var voteNotice = el("div", {class:"box ok", style:"margin-top:12px"});
-    voteNotice.appendChild(el("b", {text:"참가비 올리기 투표 진행 중"}));
+    voteNotice.appendChild(el("b", {text:"참가비 올리기 투표 진행 중", en:"Vote open on raising the fee"}));
     voteNotice.appendChild(el("div", {
       style:"margin-top:3px",
-      text:"참가비를 " + formatMoney(r.voteProposedFee) + "으로 올릴지 투표 중입니다. (마감: " + formatVoteDeadlineKorean(r.voteDeadline) + ")"
+      text:"참가비를 " + formatMoney(r.voteProposedFee) + "으로 올릴지 투표 중입니다. (마감: " + formatVoteDeadlineKorean(r.voteDeadline) + ")",
+      en:"A vote is open now on raising the fee to " + enMoney(r.voteProposedFee) + ". (Closes: " + enDeadline(r.voteDeadline) + ")"
     }));
     card.appendChild(voteNotice);
     card.appendChild(el("button", {
       type:"button",
       class:"btn",
       text:"참가비 투표하러 가기",
+      en:"Go to the fee vote",
       onClick:function(){
         state.returnToMine = false;
         openPersonalView("vote", r.id, r.voteToken || r.mineToken);
@@ -2136,6 +2520,7 @@ function renderSignupResult(){
       type:"button",
       class:r.voteOpen ? "btn secondary" : "btn",
       text:"내 신청 보기",
+      en:"My registration",
       onClick:function(){
         openPersonalView("mine", r.id, r.mineToken);
       }
@@ -2146,6 +2531,7 @@ function renderSignupResult(){
     type:"button",
     class:"btn secondary",
     text:"신청 화면으로 돌아가기",
+    en:"Back to registration",
     onClick:function(){ loadPublicData(); }
   }));
   return card;
@@ -2153,14 +2539,15 @@ function renderSignupResult(){
 
 function renderMineLookupView(){
   var card = el("div", {class:"m"});
-  card.appendChild(el("h3", {text:"내 신청 보기"}));
+  card.appendChild(el("h3", {text:"내 신청 보기", en:"My registration"}));
   card.appendChild(el("div", {
     class:"g",
-    text:"신청할 때 적은 이름과 이메일을 입력하시면 새 링크를 메일로 보내 드립니다."
+    text:"신청할 때 적은 이름과 이메일을 입력하시면 새 링크를 메일로 보내 드립니다.",
+    en:"Enter the name and email you registered with, and we will email you a new link."
   }));
 
   var nameInp = el("input", {
-    type:"text", class:"f", placeholder:"예: 김체험", maxlength:40,
+    type:"text", class:"f", placeholder:"예: 김체험 / Alex Kim", maxlength:40,
     value:state.mineLookupDraft.name,
     onInput:function(e){ state.mineLookupDraft.name = e.target.value; }
   });
@@ -2199,26 +2586,27 @@ function renderMineLookupView(){
     }
   });
   var f1 = el("div", {class:"field"});
-  f1.appendChild(el("label", {text:"이름"}));
+  f1.appendChild(el("label", {text:"이름", enLine:"Name"}));
   f1.appendChild(nameInp);
   var f2 = el("div", {class:"field"});
-  f2.appendChild(el("label", {text:"이메일"}));
+  f2.appendChild(el("label", {text:"이메일", enLine:"Email"}));
   f2.appendChild(emailInp);
   form.appendChild(f1);
   form.appendChild(f2);
   if(state.mineLookupError){
-    form.appendChild(el("div", {class:"box danger", text:state.mineLookupError}));
+    form.appendChild(el("div", {class:"box danger", text:state.mineLookupError, en:enOf(state.mineLookupError)}));
   }
   form.appendChild(el("button", {
     type:"submit",
     class:"btn",
     disabled:state.mineLookupBusy,
-    text:state.mineLookupBusy ? "확인하는 중입니다..." : "메일로 링크 받기"
+    text:state.mineLookupBusy ? "확인하는 중입니다..." : "메일로 링크 받기",
+    en:state.mineLookupBusy ? "Checking..." : "Email me a link"
   }));
   card.appendChild(form);
 
   if(state.mineLookupMsg){
-    card.appendChild(el("div", {class:"box ok", text:state.mineLookupMsg}));
+    card.appendChild(el("div", {class:"box ok", text:state.mineLookupMsg, en:enOf(state.mineLookupMsg)}));
   }
 
   card.appendChild(el("button", {
@@ -2226,6 +2614,7 @@ function renderMineLookupView(){
     class:"btn secondary",
     disabled:state.mineLookupBusy,
     text:"신청 화면으로 돌아가기",
+    en:"Back to registration",
     onClick:function(){
       state.mineLookupMsg = "";
       state.mineLookupError = "";
@@ -2235,14 +2624,198 @@ function renderMineLookupView(){
   return card;
 }
 
+/* ============================================================
+ * 다음 회차로 넘기기 (서버가 next를 보낼 때만 보인다. 옛 서버에는 없다)
+ * ============================================================ */
+function nextIsPending(info){
+  return !!(info.next && (info.next.state === "asking" || info.next.state === "waiting"));
+}
+
+function shownMineStatus(info){
+  if(nextIsPending(info)){
+    return info.next.state === "asking"
+      ? {ko:"다음 회차 고르는 중", en:"Waiting for your choice", cls:"tag w"}
+      : {ko:"다음 회차 기다리는 중", en:"Waiting for the next round", cls:"tag w"};
+  }
+  return {ko:info.status || "", en:enStatus(info.status), cls:statusTagClass(info.status)};
+}
+
+function nextMoveText(n){
+  var paid = Number(n.amount || 0);
+  var t = n.target;
+  if(t){
+    var ko = formatKoreanDate(t.date) + " " + t.title + " 명단에 바로 들어갑니다. 참가비 " + formatMoney(t.fee) + ".";
+    var en = "You go straight onto the list for " + enDate(t.date) + ". Fee: " + enMoney(t.fee) + ".";
+    if(t.due > 0){
+      ko += t.carry > 0 ? " 입금하신 " + formatMoney(t.carry) + "이 옮겨지고, " + formatMoney(t.due) + "을 더 입금하시면 됩니다." : " 옮긴 뒤 입금 안내를 보내 드립니다.";
+      en += t.carry > 0 ? " Your " + enMoney(t.carry) + " moves with you and " + enMoney(t.due) + " more is due." : " We will send you the payment details.";
+    } else if(t.leftover > 0){
+      ko += t.carry > 0 ? " 입금하신 돈에서 " + formatMoney(t.carry) + "이 옮겨지고, 남는 " + formatMoney(t.leftover) + "은 환불해 드립니다." : " 입금하신 " + formatMoney(t.leftover) + "은 환불해 드립니다.";
+      en += t.carry > 0 ? " " + enMoney(t.carry) + " moves with you and the remaining " + enMoney(t.leftover) + " is refunded." : " Your " + enMoney(t.leftover) + " is refunded.";
+    } else if(t.carry > 0){
+      ko += " 입금하신 " + formatMoney(t.carry) + "이 그대로 옮겨집니다.";
+      en += " Your payment of " + enMoney(t.carry) + " moves with you.";
+    }
+    ko += " 날짜가 안 맞으면 " + formatKoreanDate(t.refundLastDate) + "까지 취소하고 환불받으실 수 있습니다.";
+    en += " If the date does not suit you, cancel by " + enDate(t.refundLastDate) + " for a full refund.";
+    return {ko:ko, en:en};
+  }
+  if(n.waitReason === "duplicate"){
+    return {ko:"다음 회차에 같은 이름과 이메일로 이미 신청하셨습니다. 바로 옮기지 않고 운영자가 확인합니다.",
+      en:"You are already registered for the next round with the same name and email. The organizer will check before moving you."};
+  }
+  if(n.waitReason === "full"){
+    return {ko:"지금은 다음 회차 자리가 없어 기다리는 명단에 들어갑니다. 들어가시면 메일로 알려 드리고, 그 전에도 언제든 " + (paid > 0 ? "환불로" : "그만두기로") + " 바꾸실 수 있습니다.",
+      en:"The next round is full right now, so you will wait for a place. We will email you when you are in. Until then you can switch to " + (paid > 0 ? "a refund" : "stopping here") + " at any time."};
+  }
+  return paid > 0
+    ? {ko:"입금하신 " + formatMoney(paid) + "이 옮겨집니다. 날짜가 정해지면 메일로 알려 드리고, 그때 안 맞으면 환불받으실 수 있습니다.",
+      en:"Your payment of " + enMoney(paid) + " moves with you. We will email you the new date, and you can still get a refund if it does not suit you."}
+    : {ko:"날짜가 정해지면 메일로 알려 드립니다. 입금은 그때 하시면 됩니다.",
+      en:"We will email you the new date. You can pay then."};
+}
+
+function sendNextChoice(info, pick){
+  if(state.busy) return;
+  var n = info.next;
+  var t = pick === "move" ? n.target : null;
+  // What this screen shows goes along; the server saves only if it is still so
+  var shown = {amount:Number(n.amount || 0), targetId:t ? t.id : "", targetFee:t ? Number(t.fee || 0) : 0, targetDate:t ? t.date : "", refundLastDate:t ? t.refundLastDate : ""};
+  var reqId = getOrCreateRequestId("chooseNext", JSON.stringify([state.activeId, pick, shown]));
+  state.busy = true;
+  state.nextError = "";
+  render();
+  callPublic("chooseNext", [reqId, state.activeId, state.activeToken, pick, shown]).then(function(res){
+    state.busy = false;
+    if(!res.ok){
+      if(!isRetryableCode(res.code) && !res.transportError) clearRequestSlot("chooseNext");
+      if(res.code === "changed" && res.data && res.data.next) info.next = res.data.next;
+      state.nextError = errMsg(res);
+      render();
+      return;
+    }
+    clearRequestSlot("chooseNext");
+    showToast("고르신 대로 저장했습니다.");
+    openPersonalView("mine", state.activeId, state.activeToken);
+  });
+}
+
+function renderNextSection(info){
+  var n = info.next;
+  if(!n) return null;
+  var paid = Number(n.amount || 0) > 0;
+  var stopKo = paid ? "환불받기" : "그만두기";
+  var stopEn = paid ? "Get a refund" : "Stop here";
+
+  if(n.state === "moved"){
+    var mv = n.moved;
+    var mBox = el("div", {class:"box ok"});
+    mBox.appendChild(el("b", {text:"다음 회차로 옮겼습니다.", en:"You have been moved to the next round."}));
+    if(mv){
+      mBox.appendChild(el("div", {style:"margin-top:4px",
+        text:formatKoreanDateFull(mv.date) + " " + mv.title + (Number(mv.carried || 0) > 0 ? " · 옮긴 돈 " + formatMoney(mv.carried) : ""),
+        en:enDate(mv.date) + (Number(mv.carried || 0) > 0 ? " · Moved: " + enMoney(mv.carried) : "")}));
+      if(mv.token){
+        mBox.appendChild(el("button", {type:"button", class:"btn", style:"margin-top:8px", text:"새 신청 보기", en:"View my new registration",
+          onClick:function(){ openPersonalView("mine", mv.id, mv.token); }}));
+      } else {
+        mBox.appendChild(el("div", {style:"margin-top:4px", text:"새 신청은 메일로 보내 드린 링크에서 보실 수 있습니다.", en:"Open the link in our email to see your new registration."}));
+      }
+    }
+    return mBox;
+  }
+
+  var choosing = n.state === "asking" || state.nextEdit;
+  if(!choosing){
+    var ko, en, more = "", moreEn = "", cls = "box";
+    if(n.state === "waiting"){
+      cls = "box ok";
+      ko = "다음 회차로 넘겼습니다.";
+      en = "You are set for the next round.";
+      more = (paid ? "다시 신청하거나 입금하지 않으셔도 됩니다. " : "다시 신청하지 않으셔도 됩니다. ") + "명단에 들어가면 새 날짜를 메일로 알려 드립니다." + (paid ? " 참가비가 다르면 더 내실 돈이나 돌려받으실 돈도 함께 알려 드립니다." : "");
+      moreEn = (paid ? "No need to register or pay again. " : "No need to register again. ") + "We will email you the new date once you are on the list." + (paid ? " If the fee is different, we will tell you what is still due or refunded." : "");
+    } else if(n.state === "refund"){
+      if(n.byOrganiser){
+        ko = "운영자가 다음 회차 대신 " + (paid ? "환불해 드리기로" : "신청을 끝내기로") + " 했습니다.";
+        en = paid ? "The organizer will refund you instead of moving you to the next round." : "The organizer has closed this registration instead of moving it to the next round.";
+      } else {
+        ko = paid || info.status === "환불 완료" ? "환불받기로 정하셨습니다." : "그만두기로 정하셨습니다.";
+        en = paid || info.status === "환불 완료" ? "You chose a refund." : "You chose to stop here.";
+      }
+    } else {
+      ko = paid ? "고르실 기한이 지나 전액 환불해 드립니다." : "고르실 기한이 지나 신청은 취소된 상태로 끝났습니다.";
+      en = paid ? "The deadline to choose has passed, so you will get a full refund." : "The deadline to choose has passed, so your registration stays canceled.";
+    }
+    var box = el("div", {class:cls}, [el("b", {text:ko, en:en})]);
+    if(more) box.appendChild(el("div", {style:"margin-top:4px", text:more, en:moreEn}));
+    var other = n.state === "waiting" ? "refund" : "move";
+    if(other === "refund" ? n.canRefund : n.canMove){
+      box.appendChild(el("button", {type:"button", class:"b", style:"margin-top:8px",
+        text:other === "refund" ? stopKo + "로 바꾸기" : "다음 회차로 넘기기로 바꾸기",
+        en:other === "refund" ? (paid ? "Change to a refund" : "Change to stopping here") : "Change to the next round",
+        onClick:function(){ state.nextEdit = true; state.nextPick = other; state.nextError = ""; render(); }}));
+    }
+    return box;
+  }
+
+  var wrap = el("div", {class:"p", style:"margin-top:12px"});
+  wrap.appendChild(el("b", {text:"어떻게 할까요?", en:"What would you like to do?"}));
+  if(n.deadlineOpen){
+    wrap.appendChild(el("div", {class:"g", style:"margin-top:4px",
+      text:"고르실 기한: " + formatKoreanDateFull(n.deadline) + " 밤 12시",
+      en:"Please choose by the end of " + enDate(n.deadline) + " (Korea time)."}));
+  }
+  function addChoice(value, ko, en, about){
+    var on = state.nextPick === value;
+    var radio = el("input", {type:"radio", name:"next-choice", checked:on, disabled:state.busy, onChange:function(){
+      state.nextPick = value;
+      state.nextError = "";
+      render();
+      var again = document.querySelector("input[name=next-choice]:checked");
+      if(again) again.focus();
+    }});
+    wrap.appendChild(el("label", {class:"choice" + (on ? " on" : "")}, [radio, el("span", {}, [
+      el("b", {text:ko, en:en}),
+      el("div", {class:"g", style:"margin-top:4px", text:about.ko, en:about.en})
+    ])]));
+  }
+  if(n.canMove) addChoice("move", "다음 회차로 넘기기", "Move to the next round", nextMoveText(n));
+  if(n.canRefund || n.state === "refund"){
+    addChoice("refund", stopKo, stopEn, paid
+      ? {ko:"입금하신 " + formatMoney(n.amount) + "을 전액 환불해 드립니다. 정하신 뒤 환불받으실 계좌를 적어 주세요.", en:"You get a full refund of " + enMoney(n.amount) + ". After you confirm, enter your bank account."}
+      : {ko:"신청은 취소된 상태로 끝납니다.", en:"Your registration stays canceled."});
+  }
+  if(state.nextError) wrap.appendChild(el("div", {class:"box danger", role:"alert", text:state.nextError, en:enOf(state.nextError)}));
+  var pick = state.nextPick;
+  wrap.appendChild(el("button", {
+    type:"button",
+    class:"btn",
+    disabled:state.busy || !pick,
+    text:state.busy ? "저장하는 중..." : "이대로 정하기",
+    en:state.busy ? "Saving..." : "Confirm",
+    onClick:function(){ sendNextChoice(info, pick); }
+  }));
+  if(n.state !== "asking"){
+    wrap.appendChild(el("button", {type:"button", class:"btn secondary", style:"margin-top:8px", disabled:state.busy, text:"그대로 두기", en:"Keep my choice",
+      onClick:function(){ state.nextEdit = false; state.nextPick = ""; state.nextError = ""; render(); }}));
+  }
+  if(n.state === "asking"){
+    wrap.appendChild(el("div", {class:"g", style:"margin-top:8px",
+      text:"다음 회차 명단에 들어가기 전이면 기한까지 바꿀 수 있습니다. 기한까지 고르지 않으시면 " + (paid ? "전액 환불해 드립니다." : "신청은 취소된 상태로 끝납니다."),
+      en:"Until you are on the list for the next round, you can change this up to the deadline. If you do not choose in time, " + (paid ? "you will get a full refund." : "your registration stays canceled.")}));
+  }
+  return wrap;
+}
+
 function renderRefundAccountSection(info){
   var box = el("div", {class:"p", style:"margin-top:12px"});
-  box.appendChild(el("b", {text:"환불 계좌"}));
+  box.appendChild(el("b", {text:"환불 계좌", enLine:"Refund account"}));
   var refundAmount = info.refundAmount !== undefined ? Number(info.refundAmount) : Number(info.paidAmount || 0);
   box.appendChild(el("div", {
     class:"g",
     style:"margin-top:3px",
-    text:"환불 예정 금액(" + formatMoney(refundAmount) + ")을 받으실 계좌입니다. 환불이 끝나면 계좌 정보는 바로 지워집니다."
+    text:"환불 예정 금액(" + formatMoney(refundAmount) + ")을 받으실 계좌입니다. 환불이 끝나면 계좌 정보는 바로 지워집니다.",
+    en:"The account where you will receive your refund (" + enMoney(refundAmount) + "). It is deleted as soon as the refund is finished."
   }));
 
   var stored = !!info.refundAccountStored || !!info.refundAccount;
@@ -2251,13 +2824,14 @@ function renderRefundAccountSection(info){
   if(stored && info.refundAccount){
     var acc = info.refundAccount;
     var accLine = (acc.bank || "") + " " + (acc.accountMasked || acc.account || "") + " (" + (acc.holderMasked || acc.holder || "") + ")";
-    box.appendChild(el("div", {class:"box", text:"저장된 환불 계좌: " + accLine}));
+    box.appendChild(el("div", {class:"box"}, [biLine("저장된 환불 계좌", "Saved refund account"), ": " + accLine]));
   }
 
   if(locked){
     box.appendChild(el("div", {
       class:"box warn",
-      text:"운영자가 환불 계좌를 확인하고 송금 준비 중이라 지금은 계좌를 바꿀 수 없습니다."
+      text:"운영자가 환불 계좌를 확인하고 송금 준비 중이라 지금은 계좌를 바꿀 수 없습니다.",
+      en:"The organizer has checked your refund account and is preparing the transfer, so it cannot be changed now."
     }));
     return box;
   }
@@ -2268,6 +2842,7 @@ function renderRefundAccountSection(info){
       type:"button",
       class:"b sm",
       text:"환불 계좌 바꾸기",
+      en:"Change refund account",
       onClick:function(){
         state.mineRefundEditMode = true;
         state.mineRefundError = "";
@@ -2280,7 +2855,7 @@ function renderRefundAccountSection(info){
   }
 
   var rBank = el("input", {
-    type:"text", class:"f", maxlength:30, placeholder:"예: 예시은행",
+    type:"text", class:"f", maxlength:30, placeholder:"예: 예시은행 / Example Bank",
     value:state.mineRefundDraft.bank,
     onInput:function(e){ state.mineRefundDraft.bank = e.target.value; }
   });
@@ -2290,7 +2865,7 @@ function renderRefundAccountSection(info){
     onInput:function(e){ state.mineRefundDraft.account = e.target.value; }
   });
   var rHold = el("input", {
-    type:"text", class:"f", maxlength:40, placeholder:"예: 홍길동",
+    type:"text", class:"f", maxlength:40, placeholder:"예: 홍길동 / Alex Kim",
     value:state.mineRefundDraft.holder,
     onInput:function(e){ state.mineRefundDraft.holder = e.target.value; }
   });
@@ -2307,6 +2882,7 @@ function renderRefundAccountSection(info){
       class:"b sm",
       disabled:state.busy,
       text:"인증번호 메일로 받기",
+      en:"Email me a code",
       onClick:function(){
         if(state.busy) return;
         state.busy = true;
@@ -2325,7 +2901,7 @@ function renderRefundAccountSection(info){
     }));
     box.appendChild(codeRow);
     if(state.mineRefundCodeMsg){
-      box.appendChild(el("div", {class:"box ok", text:state.mineRefundCodeMsg}));
+      box.appendChild(el("div", {class:"box ok", text:state.mineRefundCodeMsg, en:enOf(state.mineRefundCodeMsg)}));
     }
   }
 
@@ -2370,27 +2946,28 @@ function renderRefundAccountSection(info){
     }
   });
 
-  [["은행", rBank],["계좌번호", rAcct],["예금주", rHold]].forEach(function(pair){
+  [["은행", "Bank", rBank],["계좌번호", "Account No.", rAcct],["예금주", "Account holder", rHold]].forEach(function(row){
     var fw = el("div", {class:"field"});
-    fw.appendChild(el("label", {text:pair[0]}));
-    fw.appendChild(pair[1]);
+    fw.appendChild(el("label", {text:row[0], enLine:row[1]}));
+    fw.appendChild(row[2]);
     rForm.appendChild(fw);
   });
   if(stored){
     var cf = el("div", {class:"field"});
-    cf.appendChild(el("label", {text:"인증번호 (6자리)"}));
+    cf.appendChild(el("label", {text:"인증번호 (6자리)", enLine:"Code (6 digits)"}));
     cf.appendChild(rCode);
     rForm.appendChild(cf);
   }
   if(state.mineRefundError){
-    rForm.appendChild(el("div", {class:"box danger", text:state.mineRefundError}));
+    rForm.appendChild(el("div", {class:"box danger", text:state.mineRefundError, en:enOf(state.mineRefundError)}));
   }
   var btnRow = el("div", {class:"bs"});
   btnRow.appendChild(el("button", {
     type:"submit",
     class:"b s",
     disabled:state.busy,
-    text:state.busy ? "저장하는 중..." : (stored ? "환불 계좌 바꾸기" : "환불 계좌 저장하기")
+    text:state.busy ? "저장하는 중..." : (stored ? "환불 계좌 바꾸기" : "환불 계좌 저장하기"),
+    en:state.busy ? "Saving..." : (stored ? "Change refund account" : "Save refund account")
   }));
   if(stored){
     btnRow.appendChild(el("button", {
@@ -2398,6 +2975,7 @@ function renderRefundAccountSection(info){
       class:"b",
       disabled:state.busy,
       text:"취소",
+      en:"Close",
       onClick:function(){
         state.mineRefundEditMode = false;
         state.mineRefundError = "";
@@ -2415,7 +2993,8 @@ function renderMineRrnSection(info){
     return el("div", {
       class:"box ok",
       style:"margin-top:12px",
-      text:"주민등록번호를 이미 제출하셨습니다. 암호화되어 보관 중이며 다시 보거나 고칠 수 없습니다."
+      text:"주민등록번호를 이미 제출하셨습니다. 암호화되어 보관 중이며 다시 보거나 고칠 수 없습니다.",
+      en:"You have already submitted your resident registration number. It is stored encrypted and cannot be viewed or edited again."
     });
   }
   if(!info.rrn || typeof info.rrn !== "object" || !info.rrn.keyId || !info.rrn.pub){
@@ -2424,10 +3003,10 @@ function renderMineRrnSection(info){
 
   var insurerLabel = getInsurerLabel(info.insurerName);
   var box = el("div", {class:"p", style:"margin-top:12px"});
-  box.appendChild(el("b", {text:"보험(공제)용 주민등록번호 입력"}));
+  box.appendChild(el("b", {text:"보험(공제)용 주민등록번호 입력", en:"Resident registration number for insurance"}));
 
   if(!WEBCRYPTO_AVAILABLE){
-    box.appendChild(el("div", {class:"box danger", text:"다른 브라우저에서 열어 주세요."}));
+    box.appendChild(el("div", {class:"box danger", text:"다른 브라우저에서 열어 주세요.", en:enOf("다른 브라우저에서 열어 주세요.")}));
     return box;
   }
 
@@ -2440,7 +3019,7 @@ function renderMineRrnSection(info){
     autocapitalize:"off",
     spellcheck:"false",
     maxlength:14,
-    placeholder:"숫자 13자리"
+    placeholder:"숫자 13자리 / 13 digits"
   });
   var consentChk = el("input", {
     type:"checkbox",
@@ -2451,15 +3030,17 @@ function renderMineRrnSection(info){
   if(state.mineRrnRetry){
     box.appendChild(el("div", {
       class:"box warn",
-      text:"이미 브라우저에서 암호화된 값이 준비되어 있습니다. 다시 눌러 제출해 주세요."
+      text:"이미 브라우저에서 암호화된 값이 준비되어 있습니다. 다시 눌러 제출해 주세요.",
+      en:"Your number is already encrypted in this browser and ready. Please press the button again to submit it."
     }));
   }
 
   // Shown in place: drawing the section again would throw away the number just typed
-  var rrnErrBox = el("div", {class:"box danger", style:state.mineRrnError ? "" : "display:none", text:state.mineRrnError || ""});
+  var rrnErrBox = el("div", {class:"box danger", style:state.mineRrnError ? "" : "display:none", text:state.mineRrnError || "", en:enOf(state.mineRrnError)});
   function showRrnError(text){
     state.mineRrnError = text;
-    rrnErrBox.textContent = text;
+    rrnErrBox.textContent = "";
+    rrnErrBox.appendChild(bi(text, enOf(text)));
     rrnErrBox.style.display = "";
   }
 
@@ -2524,17 +3105,18 @@ function renderMineRrnSection(info){
 
   if(!state.mineRrnRetry){
     var fw = el("div", {class:"field"});
-    fw.appendChild(el("label", {text:"주민등록번호 (숫자 13자리)"}));
+    fw.appendChild(el("label", {text:"주민등록번호 (숫자 13자리)", en:"Resident registration number (13 digits)"}));
     fw.appendChild(rrnInp);
     rrnForm.appendChild(fw);
 
     var cBox = el("div", {class:"box"});
     cBox.appendChild(el("div", {
-      text:"주민등록번호 수집·이용 동의 (필수) · 보험(공제) 가입을 위해 " + insurerLabel + "에 전달하는 데만 쓰고, 가입이 끝나면 바로 지웁니다."
+      text:"주민등록번호 수집·이용 동의 (필수) · 보험(공제) 가입을 위해 " + insurerLabel + "에 전달하는 데만 쓰고, 가입이 끝나면 바로 지웁니다.",
+      en:enRrnConsent(info.insurerName)
     }));
     var cl = el("label", {class:"consent-label"});
     cl.appendChild(consentChk);
-    cl.appendChild(document.createTextNode("동의합니다"));
+    cl.appendChild(el("span", {text:"동의합니다", enLine:"I agree"}));
     cBox.appendChild(cl);
     rrnForm.appendChild(cBox);
   }
@@ -2545,7 +3127,8 @@ function renderMineRrnSection(info){
     type:"submit",
     class:"btn",
     disabled:state.busy,
-    text:state.busy ? "암호화해서 저장하는 중..." : (state.mineRrnRetry ? "다시 제출하기" : "암호화해서 제출하기")
+    text:state.busy ? "암호화해서 저장하는 중..." : (state.mineRrnRetry ? "다시 제출하기" : "암호화해서 제출하기"),
+    en:state.busy ? "Encrypting and saving..." : (state.mineRrnRetry ? "Submit again" : "Encrypt and submit")
   }));
   box.appendChild(rrnForm);
   return box;
@@ -2553,21 +3136,22 @@ function renderMineRrnSection(info){
 
 function renderMineView(){
   var card = el("div", {class:"m"});
-  card.appendChild(el("h3", {text:"내 신청 보기"}));
-  if(state.mineNotice) card.appendChild(el("div", {class:"box danger", text:state.mineNotice}));
+  card.appendChild(el("h3", {text:"내 신청 보기", en:"My registration"}));
+  if(state.mineNotice) card.appendChild(el("div", {class:"box danger", text:state.mineNotice, en:enOf(state.mineNotice)}));
   // Saving and mailing take some seconds
-  if(state.busy) card.appendChild(el("div", {class:"box", role:"status", text:"처리하는 중입니다. 화면을 닫지 말고 잠시만 기다려 주세요."}));
+  if(state.busy) card.appendChild(el("div", {class:"box", role:"status", text:"처리하는 중입니다. 화면을 닫지 말고 잠시만 기다려 주세요.", en:"Working on it. Please wait a moment and do not close this page."}));
 
   if(state.viewLoading){
-    card.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"신청 정보를 확인하는 중입니다..."}));
+    card.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"신청 정보를 확인하는 중입니다...", en:"Checking your registration..."}));
     return card;
   }
   if(state.viewError){
-    card.appendChild(el("div", {class:"box danger", text:state.viewError}));
+    card.appendChild(el("div", {class:"box danger", text:state.viewError, en:enOf(state.viewError)}));
     card.appendChild(el("button", {
       type:"button",
       class:"btn secondary",
       text:"신청 화면으로 돌아가기",
+    en:"Back to registration",
       onClick:function(){ loadPublicData(); }
     }));
     return card;
@@ -2577,11 +3161,12 @@ function renderMineView(){
   var reduced = !!(info.expiredReducedView || info.reduced);
 
   var topRow = el("div", {class:"t", style:"margin-top:6px;margin-bottom:6px"});
-  topRow.appendChild(el("b", {text:formatKoreanDateFull(info.eventDate) + " · " + (info.eventTitle || "")}));
+  topRow.appendChild(el("b", {text:formatKoreanDateFull(info.eventDate) + " · " + (info.eventTitle || ""), en:enDate(info.eventDate)}));
   var statusTags = el("div", {class:"tags-row"});
-  statusTags.appendChild(el("span", {class:statusTagClass(info.status), text:info.status || ""}));
+  var shownStatus = shownMineStatus(info);
+  statusTags.appendChild(el("span", {class:shownStatus.cls, text:shownStatus.ko, enLine:shownStatus.en}));
   if(!reduced && info.status === "입금 확인" && Number(info.amountDue || 0) > 0){
-    statusTags.appendChild(el("span", {class:"tag w", text:"추가 입금 대기 " + formatMoney(info.amountDue)}));
+    statusTags.appendChild(el("span", {class:"tag w", text:"추가 입금 대기 " + formatMoney(info.amountDue), enLine:"Additional payment due"}));
   }
   topRow.appendChild(statusTags);
   card.appendChild(topRow);
@@ -2589,23 +3174,27 @@ function renderMineView(){
   // Reduced view for expired link with 환불 필요 (Section 6)
   if(reduced){
     var refundAmt = info.refundAmount !== undefined ? Number(info.refundAmount) : Number(info.paidAmount || 0);
-    card.appendChild(el("div", {
+    var onlyLeadsOn = info.status !== "환불 필요" && !!info.next && info.next.state === "moved"; // nothing left here, only the way to the new one
+    if(!nextIsPending(info) && !onlyLeadsOn) card.appendChild(el("div", {
       class:"box warn",
-      text:"행사 종료 후 기간이 지나 환불 계좌 확인과 입력만 이용하실 수 있습니다."
+      text:"행사 종료 후 기간이 지나 환불 계좌 확인과 입력만 이용하실 수 있습니다.",
+      en:"Some time has passed since the event, so you can only check and enter your refund account here."
     }));
+    var redNext = renderNextSection(info);
+    if(redNext) card.appendChild(redNext);
     var redBox = el("div", {class:"box"});
     var rdl = el("dl", {class:"kv"});
-    rdl.appendChild(el("dt", {text:"신청번호"})); rdl.appendChild(el("dd", {text:info.id || ""}));
-    rdl.appendChild(el("dt", {text:"상태"})); rdl.appendChild(el("dd", {}, [el("b", {text:info.status || "환불 필요"})]));
-    rdl.appendChild(el("dt", {text:"환불 금액"})); rdl.appendChild(el("dd", {}, [el("b", {text:formatMoney(refundAmt)})]));
+    rdl.appendChild(el("dt", {text:"신청번호", enLine:"No."})); rdl.appendChild(el("dd", {text:info.id || ""}));
+    rdl.appendChild(el("dt", {text:"상태", enLine:"Status"})); rdl.appendChild(el("dd", {}, [el("b", {text:shownStatus.ko || "환불 필요", enLine:shownStatus.en || enStatus("환불 필요")})]));
+    if(!onlyLeadsOn) rdl.appendChild(el("dt", nextIsPending(info) ? {text:"입금한 금액", enLine:"Paid"} : {text:"환불 금액", enLine:"Refund"})); if(!onlyLeadsOn) rdl.appendChild(el("dd", {}, [el("b", {}, [biMoney(refundAmt)])]));
     redBox.appendChild(rdl);
     card.appendChild(redBox);
-    if(info.status === "환불 필요"){
+    if(info.status === "환불 필요" && !nextIsPending(info)){
       card.appendChild(renderRefundAccountSection(info));
     }
     if(info.contactLink){
       var oc = el("div", {class:"box", style:"margin-top:12px"});
-      oc.appendChild(el("div", {text:"궁금하신 점은 오픈카톡에 들어와서 이야기해 주세요."}));
+      oc.appendChild(el("div", {text:"궁금하신 점은 오픈카톡에 들어와서 이야기해 주세요.", en:"If you have questions, talk to us in the KakaoTalk open chat."}));
       oc.appendChild(el("b", {text:info.contactLink}));
       card.appendChild(oc);
     }
@@ -2613,26 +3202,31 @@ function renderMineView(){
   }
 
   if(info.eventStatus === "취소"){
-    card.appendChild(el("div", {class:"box danger", text:"이 행사는 취소되었습니다."}));
+    card.appendChild(el("div", {class:"box danger", text:"이 행사는 취소되었습니다.", en:"This event has been canceled."}));
+    var nextNode = renderNextSection(info);
+    if(nextNode) card.appendChild(nextNode);
   } else if(info.isWaitlist || info.status === "대기"){
     card.appendChild(el("div", {
       class:"box warn",
-      text:"대기 신청 상태입니다. 운영자가 승인하면 참가가 결정되며, 승인 전까지 아직 입금하지 마세요. 대기 상태에서는 언제든 취소하실 수 있습니다."
+      text:"대기 신청 상태입니다. 운영자가 승인하면 참가가 결정되며, 승인 전까지 아직 입금하지 마세요. 대기 상태에서는 언제든 취소하실 수 있습니다.",
+      en:"You are on the waiting list. You can join once the organizer approves you. Please do not pay before then. You can cancel at any time while on the waiting list."
     }));
   }
 
   if(info.voteOpen){
     var vBanner = el("div", {class:"box warn"});
-    vBanner.appendChild(el("b", {text:"참가비 올리기 투표 진행 중"}));
+    vBanner.appendChild(el("b", {text:"참가비 올리기 투표 진행 중", en:"Vote open on raising the fee"}));
     vBanner.appendChild(el("div", {
       style:"margin-top:3px",
-      text:"올릴 참가비 " + formatMoney(info.voteProposedFee) + " · 마감 " + formatVoteDeadlineKorean(info.voteDeadline)
+      text:"올릴 참가비 " + formatMoney(info.voteProposedFee) + " · 마감 " + formatVoteDeadlineKorean(info.voteDeadline),
+      en:"Proposed fee " + enMoney(info.voteProposedFee) + " · Closes " + enDeadline(info.voteDeadline)
     }));
     vBanner.appendChild(el("button", {
       type:"button",
       class:"btn",
       style:"margin-top:8px",
       text:"참가비 투표하러 가기",
+      en:"Go to the fee vote",
       onClick:function(){
         state.returnToMine = true;
         openPersonalView("vote", state.activeId, state.activeToken);
@@ -2649,41 +3243,44 @@ function renderMineView(){
 
   var infoBox = el("div", {class:"box"});
   var dl = el("dl", {class:"kv"});
-  function addRow(k, v, bold){
-    dl.appendChild(el("dt", {text:k}));
-    var dd = el("dd");
-    dd.appendChild(bold ? el("b", {text:v}) : document.createTextNode(v));
-    dl.appendChild(dd);
+  // v: a text, or a node made with bi() or biLine()
+  function addRow(k, kEn, v, bold){
+    dl.appendChild(el("dt", {text:k, enLine:kEn}));
+    dl.appendChild(el("dd", {}, [bold ? el("b", {}, [v]) : v]));
   }
-  addRow("신청번호", info.id || "", false);
-  addRow("행사", info.eventTitle || "", false);
-  addRow("행사 날", formatKoreanDateFull(info.eventDate), false);
-  addRow("상태", info.status || "", true);
-  addRow("팀명", info.team || "", false);
-  addRow("이름", info.name || "", false);
-  if(info.depositorName) addRow("입금자", info.depositorName, false);
-  addRow("연락처", info.phone || "", false);
-  addRow("이메일", info.email || "", false);
-  addRow("주소", info.address || "", false);
-  addRow("참가비", isWaitlist ? (formatMoney(appliedFee) + " (승인 시 적용)") : formatMoney(appliedFee), false);
-  addRow("입금한 금액", formatMoney(paidAmount), false);
-  addRow("남은 금액", isWaitlist ? "승인 후 안내 (아직 입금하지 마세요)" : formatMoney(amountDue), amountDue > 0);
-  if(info.refundLastDate){
-    addRow("환불 마감일", formatKoreanDateFull(info.refundLastDate) + " (" + formatRefundDaysText(info.refundDays) + ")", false);
+  addRow("신청번호", "No.", info.id || "", false);
+  addRow("행사", "Event", info.eventTitle || "", false);
+  addRow("행사 날", "Date", biDate(info.eventDate), false);
+  addRow("상태", "Status", biLine(shownStatus.ko, shownStatus.en), true);
+  addRow("팀명", "Team", info.team || "", false);
+  addRow("이름", "Name", info.name || "", false);
+  if(info.depositorName) addRow("입금자", "Payer", info.depositorName, false);
+  addRow("연락처", "Phone", info.phone || "", false);
+  addRow("이메일", "Email", info.email || "", false);
+  addRow("주소", "Address", info.address || "", false);
+  addRow("참가비", "Fee", isWaitlist ? bi(formatMoney(appliedFee) + " (승인 시 적용)", enMoney(appliedFee) + " (applies once approved)") : biMoney(appliedFee), false);
+  addRow("입금한 금액", "Paid", Number(info.carriedIn || 0) > 0
+    ? bi(formatMoney(paidAmount) + " (지난 행사에서 " + formatMoney(info.carriedIn) + " 옮겨 옴)", enMoney(paidAmount) + " (" + enMoney(info.carriedIn) + " moved from the canceled event)")
+    : biMoney(paidAmount), false);
+  addRow("남은 금액", "Balance", isWaitlist ? bi("승인 후 안내 (아직 입금하지 마세요)", "We will tell you after approval (please do not pay yet)") : biMoney(amountDue), amountDue > 0);
+  if(info.refundLastDate && !info.next){ // a canceled event where people choose: that date no longer decides anything
+    var before = daysBetween(info.refundLastDate, info.eventDate); // from the day itself: the setting may say something else
+    addRow("환불 마감일", "Refund by", bi(formatKoreanDateFull(info.refundLastDate) + (before >= 0 ? " (" + formatRefundDaysText(before) + ")" : ""),
+      enDate(info.refundLastDate) + (before >= 0 ? " (" + enRefundDays(before) + ")" : "")), false);
   }
   infoBox.appendChild(dl);
   card.appendChild(infoBox);
 
   if(info.showBankDetails && info.account){
     var bankBox = el("div", {class:"box ok"});
-    bankBox.appendChild(el("b", {text:"입금 계좌 안내"}));
+    bankBox.appendChild(el("b", {text:"입금 계좌 안내", enLine:"Payment account"}));
     var bdl = el("dl", {class:"kv", style:"margin-top:6px"});
-    function bRow(k, v){ bdl.appendChild(el("dt", {text:k})); bdl.appendChild(el("dd", {text:v})); }
-    bRow("입금할 금액", formatMoney(amountDue));
-    bRow("은행", info.bank || "");
-    bRow("계좌번호", info.account || "");
-    bRow("예금주", info.holder || "");
-    bRow("입금 기한", info.dueText || (info.depositDeadline ? formatKoreanDateFull(info.depositDeadline) + "까지" : ""));
+    function bRow(k, kEn, v){ bdl.appendChild(el("dt", {text:k, enLine:kEn})); bdl.appendChild(el("dd", {}, [v])); }
+    bRow("입금할 금액", "Amount", biMoney(amountDue));
+    bRow("은행", "Bank", info.bank || "");
+    bRow("계좌번호", "Account No.", info.account || "");
+    bRow("예금주", "Holder", info.holder || "");
+    bRow("입금 기한", "Due", bi(info.dueText || (info.depositDeadline ? formatKoreanDateFull(info.depositDeadline) + "까지" : ""), enDue(info.dueText, info.depositDeadline)));
     bankBox.appendChild(bdl);
     card.appendChild(bankBox);
   }
@@ -2691,10 +3288,11 @@ function renderMineView(){
   // Parking page of the resort: the server sends it only to confirmed participants
   if(info.parkingLink && /^https:\/\//.test(info.parkingLink)){
     var parkBox = el("div", {class:"box ok"});
-    parkBox.appendChild(el("b", {text:"주차 등록"}));
+    parkBox.appendChild(el("b", {text:"주차 등록", enLine:"Parking"}));
     parkBox.appendChild(el("div", {
       style:"margin-top:3px",
-      text:"차량번호를 미리 등록해 주세요. 등록하지 않으면 주차요금이 나올 수 있습니다. 날짜 칸에는 오늘 날짜가 들어 있으니 행사 날(" + formatKoreanDateFull(info.eventDate) + ")에 맞게 바꿔 주세요."
+      text:"차량번호를 미리 등록해 주세요. 등록하지 않으면 주차요금이 나올 수 있습니다. 날짜 칸에는 오늘 날짜가 들어 있으니 행사 날(" + formatKoreanDateFull(info.eventDate) + ")에 맞게 바꿔 주세요.",
+      en:"Please register your license plate in advance. If you do not, you may be charged for parking. The date field is filled with today's date, so please change it to the event day (" + enDate(info.eventDate) + ")."
     }));
     parkBox.appendChild(el("a", {
       class:"btn",
@@ -2702,7 +3300,8 @@ function renderMineView(){
       href:info.parkingLink,
       target:"_blank",
       rel:"noopener noreferrer",
-      text:"주차 등록하러 가기"
+      text:"주차 등록하러 가기",
+      en:"Register for parking"
     }));
     card.appendChild(parkBox);
   }
@@ -2712,40 +3311,53 @@ function renderMineView(){
   if(rrnNode) card.appendChild(rrnNode);
 
   // Lock notices
+  // The refund follows what the server says (canCancel), not the calendar: with 0 days, or told late, the last day can be the event day or later
   if(info.eventStatus !== "취소"){
-    if(isActive && info.isEventDayOrAfter){
+    if(isActive && info.isEventDayOrAfter && info.canCancel && !info.isAfterRefundDeadline){
+      var getsBack = Number(info.refundAmount || 0) > 0;
       card.appendChild(el("div", {
         class:"box warn",
-        text:"환불 가능 기간이 지나 취소하거나 환불받을 수 없습니다.\n행사 날이 되어 신청 내용을 고칠 수 없습니다. 급한 일은 오픈카톡으로 알려 주세요."
+        text:formatKoreanDateFull(info.refundLastDate) + "까지 취소" + (getsBack ? "하고 환불받으실" : "하실") + " 수 있습니다.\n행사 날이 되어 신청 내용은 고칠 수 없습니다. 급한 일은 오픈카톡으로 알려 주세요.",
+        en:"You can cancel" + (getsBack ? " and get a refund" : "") + " until " + enDate(info.refundLastDate) + ". It is the event day, so your registration can no longer be edited. For urgent matters, please message us in the KakaoTalk open chat."
+      }));
+    } else if(isActive && info.isEventDayOrAfter){
+      card.appendChild(el("div", {
+        class:"box warn",
+        text:"환불 가능 기간이 지나 취소하거나 환불받을 수 없습니다.\n행사 날이 되어 신청 내용을 고칠 수 없습니다. 급한 일은 오픈카톡으로 알려 주세요.",
+        en:"The refund period has passed, so you cannot cancel or get a refund. It is the event day, so your registration can no longer be edited. For urgent matters, please message us in the KakaoTalk open chat."
       }));
     } else if(isActive && info.isAfterRefundDeadline){
       card.appendChild(el("div", {
         class:"box warn",
-        text:"환불 가능 기간이 지나 취소하거나 환불받을 수 없습니다. 신청 내용은 행사 전날까지 고칠 수 있습니다."
+        text:"환불 가능 기간이 지나 취소하거나 환불받을 수 없습니다. 신청 내용은 행사 전날까지 고칠 수 있습니다.",
+        en:"The refund period has passed, so you cannot cancel or get a refund. You can edit your registration until the day before the event."
       }));
     } else if(isWaitlist && info.isEventDayOrAfter){
       card.appendChild(el("div", {
         class:"box warn",
-        text:"대기 신청은 언제든 취소하실 수 있습니다.\n행사 날이 되어 신청 내용을 고칠 수 없습니다. 급한 일은 오픈카톡으로 알려 주세요."
+        text:"대기 신청은 언제든 취소하실 수 있습니다.\n행사 날이 되어 신청 내용을 고칠 수 없습니다. 급한 일은 오픈카톡으로 알려 주세요.",
+        en:"You can cancel your waiting list request at any time. It is the event day, so your registration can no longer be edited. For urgent matters, please message us in the KakaoTalk open chat."
       }));
     }
   }
 
-  if(info.needsRefundAccount || info.status === "환불 필요"){
+  if((info.needsRefundAccount || info.status === "환불 필요") && !nextIsPending(info)){
     card.appendChild(renderRefundAccountSection(info));
   }
 
   if(info.canEdit && state.mineEditMode){
     var editPanel = el("div", {class:"p", style:"margin-top:12px"});
-    editPanel.appendChild(el("b", {text:"신청 내용 고치기"}));
+    editPanel.appendChild(el("b", {text:"신청 내용 고치기", enLine:"Edit registration"}));
     editPanel.appendChild(el("div", {
       class:"box warn",
-      text:"이메일이나 연락처를 잘못 적으시면 입금 안내와 행사 안내를 받으실 수 없습니다."
+      text:"이메일이나 연락처를 잘못 적으시면 입금 안내와 행사 안내를 받으실 수 없습니다.",
+      en:"If your email or phone is wrong, you will not receive payment or event information."
     }));
     editPanel.appendChild(el("div", {
       class:"g",
       style:"margin-top:6px",
-      text:"이메일(" + (info.email || "") + "), 행사 날짜(" + formatKoreanDate(info.eventDate) + "), 참가비(" + formatMoney(appliedFee) + ")는 여기서 고칠 수 없습니다. 변경이 필요하시면 오픈카톡으로 문의해 주세요."
+      text:"이메일(" + (info.email || "") + "), 행사 날짜(" + formatKoreanDate(info.eventDate) + "), 참가비(" + formatMoney(appliedFee) + ")는 여기서 고칠 수 없습니다. 변경이 필요하시면 오픈카톡으로 문의해 주세요.",
+      en:"Your email (" + (info.email || "") + "), the event date (" + enDate(info.eventDate) + ") and the fee (" + enMoney(appliedFee) + ") cannot be changed here. If you need a change, please ask us in the KakaoTalk open chat."
     }));
 
     if(!state.mineEditDraft){
@@ -2811,29 +3423,32 @@ function renderMineView(){
       }
     });
 
-    function addEditField(lbl, inp){
+    // enBelow: the English of a long label goes under it
+    function addEditField(lbl, lblEn, inp, enBelow){
       var fw = el("div", {class:"field"});
-      fw.appendChild(el("label", {text:lbl}));
+      fw.appendChild(el("label", enBelow ? {text:lbl, en:lblEn} : {text:lbl, enLine:lblEn}));
       fw.appendChild(inp);
       eForm.appendChild(fw);
     }
-    addEditField("이름 *", eName);
-    addEditField("연락처 *", ePhone);
-    addEditField("주소 *", eAddr);
-    addEditField("팀명 *", eTeam);
-    addEditField(info.canEditDepositor ? "입금자 이름 (신청자와 다를 때만)" : "입금자 이름 (입금 확인 후 변경 불가)", eDep);
+    addEditField("이름 *", "Full name", eName);
+    addEditField("연락처 *", "Phone", ePhone);
+    addEditField("주소 *", "Address", eAddr);
+    addEditField("팀명 *", "Team", eTeam);
+    addEditField(info.canEditDepositor ? "입금자 이름 (신청자와 다를 때만)" : "입금자 이름 (입금 확인 후 변경 불가)",
+      info.canEditDepositor ? "Name on the bank transfer, if different" : "Name on the bank transfer (cannot be changed after payment is confirmed)", eDep, true);
 
     if(state.mineFormError){
-      eForm.appendChild(el("div", {class:"box danger", text:state.mineFormError}));
+      eForm.appendChild(el("div", {class:"box danger", text:state.mineFormError, en:enOf(state.mineFormError)}));
     }
 
     var eBtns = el("div", {class:"bs"});
-    eBtns.appendChild(el("button", {type:"submit", class:"b s", disabled:state.busy, text:state.busy ? "저장하는 중..." : "저장하기"}));
+    eBtns.appendChild(el("button", {type:"submit", class:"b s", disabled:state.busy, text:state.busy ? "저장하는 중..." : "저장하기", en:state.busy ? "Saving..." : "Save"}));
     eBtns.appendChild(el("button", {
       type:"button",
       class:"b",
       disabled:state.busy,
       text:"취소",
+      en:"Close",
       onClick:function(){ state.mineEditMode = false; state.mineEditDraft = null; state.mineFormError = ""; render(); }
     }));
     eForm.appendChild(eBtns);
@@ -2847,6 +3462,7 @@ function renderMineView(){
       type:"button",
       class:"b s",
       text:"신청 내용 고치기",
+      en:"Edit registration",
       onClick:function(){ state.mineEditMode = true; state.mineFormError = ""; render(); }
     }));
   }
@@ -2856,6 +3472,7 @@ function renderMineView(){
       class:"b r",
       disabled:state.busy,
       text:state.busy ? "처리하는 중..." : "신청 취소하기",
+      en:state.busy ? "Working..." : "Cancel registration",
       onClick:function(e){
         if(state.busy) return;
         // What this screen shows goes along; the server cancels only if it is still so
@@ -2875,29 +3492,34 @@ function renderMineView(){
           render();
         };
         var rrnHint = info.rrn === "stored" ? "\n제출된 주민번호 암호문도 함께 삭제됩니다." : "";
+        var rrnHintEn = info.rrn === "stored" ? "\nThe encrypted resident registration number you submitted will also be deleted." : "";
         if(isPaid){
-          var cBank = el("input", {type:"text", class:"f", maxlength:30, placeholder:"예: 예시은행"});
+          var cBank = el("input", {type:"text", class:"f", maxlength:30, placeholder:"예: 예시은행 / Example Bank"});
           var cAcct = el("input", {type:"text", class:"f", maxlength:35, placeholder:"예: 000-0000-0000"});
-          var cHold = el("input", {type:"text", class:"f", maxlength:40, placeholder:"예: 홍길동"});
+          var cHold = el("input", {type:"text", class:"f", maxlength:40, placeholder:"예: 홍길동 / Alex Kim"});
           var cErr = el("div", {class:"r", style:"font-size:12.5px;margin-top:6px"});
           var extra = el("div", {}, [
-            el("div", {class:"g", style:"margin-bottom:6px", text:"환불받으실 계좌를 입력해 주세요. 입력하신 계좌는 환불이 끝나면 바로 지워집니다."}),
-            el("div", {class:"field", style:"margin-top:4px"}, [el("label", {text:"은행"}), cBank]),
-            el("div", {class:"field", style:"margin-top:6px"}, [el("label", {text:"계좌번호"}), cAcct]),
-            el("div", {class:"field", style:"margin-top:6px"}, [el("label", {text:"예금주"}), cHold]),
+            el("div", {class:"g", style:"margin-bottom:6px", text:"환불받으실 계좌를 입력해 주세요. 입력하신 계좌는 환불이 끝나면 바로 지워집니다.", en:"Please enter the account for your refund. It is deleted as soon as the refund is finished."}),
+            el("div", {class:"field", style:"margin-top:4px"}, [el("label", {text:"은행", enLine:"Bank"}), cBank]),
+            el("div", {class:"field", style:"margin-top:6px"}, [el("label", {text:"계좌번호", enLine:"Account No."}), cAcct]),
+            el("div", {class:"field", style:"margin-top:6px"}, [el("label", {text:"예금주", enLine:"Account holder"}), cHold]),
             cErr
           ]);
           openModal({
             title:"신청 취소하기",
             danger:true,
             message:"신청을 취소하시겠습니까?\n환불 예정 금액: " + formatMoney(refundAmt) + "\n취소 후 운영자가 확인하여 직접 송금해 드립니다." + rrnHint,
+            titleEn:"Cancel registration",
+            messageEn:"Do you want to cancel your registration?\nRefund amount: " + enMoney(refundAmt) + "\nAfter you cancel, the organizer will check it and send you the money directly by bank transfer." + rrnHintEn,
             extraNode:extra,
             okText:"취소하고 환불 요청하기",
+            okTextEn:"Cancel and request refund",
             triggerEl:e.currentTarget,
             onConfirm:function(){
               var check = validateRefundAccount({bank:cBank.value, account:cAcct.value, holder:cHold.value});
               if(!check.ok){
-                cErr.textContent = check.error;
+                cErr.textContent = "";
+                cErr.appendChild(bi(check.error, enOf(check.error)));
                 return false;
               }
               var fp = JSON.stringify([state.activeId, check.cleaned, shown]);
@@ -2918,7 +3540,10 @@ function renderMineView(){
             title:"신청 취소하기",
             danger:true,
             message:"신청을 취소하시겠습니까?\n환불 예정 금액: 0원 (입금된 금액 없음)" + rrnHint,
+            titleEn:"Cancel registration",
+            messageEn:"Do you want to cancel your registration?\nRefund amount: KRW 0 (nothing has been paid)" + rrnHintEn,
             okText:"신청 취소하기",
+            okTextEn:"Cancel registration",
             triggerEl:e.currentTarget,
             onConfirm:function(){
               var reqId = getOrCreateRequestId("cancelMine", JSON.stringify([state.activeId, null, shown]));
@@ -2941,7 +3566,7 @@ function renderMineView(){
 
   if(info.contactLink){
     var openChatBox = el("div", {class:"box", style:"margin-top:12px"});
-    openChatBox.appendChild(el("div", {text:"궁금하신 점은 오픈카톡에 들어와서 이야기해 주세요."}));
+    openChatBox.appendChild(el("div", {text:"궁금하신 점은 오픈카톡에 들어와서 이야기해 주세요.", en:"If you have questions, talk to us in the KakaoTalk open chat."}));
     openChatBox.appendChild(el("b", {text:info.contactLink}));
     card.appendChild(openChatBox);
   }
@@ -2950,31 +3575,75 @@ function renderMineView(){
     type:"button",
     class:"btn secondary",
     text:"신청 화면으로 돌아가기",
+    en:"Back to registration",
     onClick:function(){ loadPublicData(); }
   }));
   return card;
 }
 
+/* 취소된 행사의 투표 링크: 실제로 돌려받을 돈과 넘기기 상태대로 (옛 서버는 nextState를 보내지 않아 아래의 옛 안내가 나온다) */
+function canceledVoteText(info){
+  var left = Number(info.refundAmount || 0);
+  var back = Number(info.refundedAmount || 0);
+  var whole = left === Number(info.paidAmount || 0);
+  var ko = "이 행사는 취소되었습니다. ";
+  var en = "This event has been canceled. ";
+  if(info.nextState === "asking"){
+    return {
+      ko:ko + formatKoreanDateFull(info.nextDeadline) + " 밤 12시까지 '내 신청 보기'에서 다음 회차로 넘길지 " + (left > 0 ? "환불받을지" : "그만둘지") + " 골라 주세요.",
+      en:en + "Please choose in My registration by the end of " + enDate(info.nextDeadline) + " (Korea time): " + (left > 0 ? "move to the next round or get a refund." : "move to the next round or stop here.")
+    };
+  }
+  if(info.nextState === "waiting"){
+    return {
+      ko:ko + "다음 회차로 넘기기를 고르셨습니다. 명단에 들어가면 새 날짜를 메일로 알려 드립니다.",
+      en:en + "You chose the next round. We will email you the new date once you are on the list."
+    };
+  }
+  if(info.nextState === "moved"){
+    ko += "신청은 다음 회차로 옮겼습니다.";
+    en += "Your registration has been moved to the next round.";
+    whole = false;
+    if(info.status !== "환불 필요" && info.status !== "환불 완료") return {ko:ko, en:en};
+    ko += " ";
+    en += " ";
+  }
+  if(info.status === "환불 필요"){
+    return {
+      ko:ko + (whole ? "입금하신 참가비(" : "남은 돈(") + formatMoney(left) + (whole ? ")는 운영자가 직접 전액 환불해 드립니다." : ")은 운영자가 직접 환불해 드립니다.") + " '내 신청 보기'에서 환불 계좌를 입력해 주세요.",
+      en:en + "The organizer will refund " + (whole ? "the full fee you paid (" : "the remaining money (") + enMoney(left) + ") directly by bank transfer. Please enter your refund account in My registration."
+    };
+  }
+  if(info.status === "환불 완료"){
+    return {
+      ko:ko + (info.nextState === "moved" ? "남은 돈(" + formatMoney(back) + ")은" : "입금하신 참가비(" + formatMoney(back) + ")") + " 환불이 완료되었습니다.",
+      en:en + (info.nextState === "moved" ? "The remaining money (" : "The fee you paid (") + enMoney(back) + ") has been refunded."
+    };
+  }
+  return {ko:"이 행사는 취소되어 신청도 함께 취소되었습니다.", en:"This event has been canceled, and your registration was canceled with it."};
+}
+
 function renderVoteView(){
   var card = el("div", {class:"m"});
-  card.appendChild(el("h3", {text:"참가비를 올려서 진행할까요?"}));
+  card.appendChild(el("h3", {text:"참가비를 올려서 진행할까요?", en:"Raise the fee and go ahead?"}));
 
   if(state.viewLoading){
-    card.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"투표 링크를 확인하는 중입니다..."}));
+    card.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"투표 링크를 확인하는 중입니다...", en:"Checking your vote link..."}));
     return card;
   }
   if(state.viewError){
     var ed = state.viewErrorData || {};
     if(ed.eventDate && ed.eventTitle){
-      card.appendChild(el("div", {class:"g", style:"margin-bottom:8px", text:formatKoreanDate(ed.eventDate) + " " + ed.eventTitle}));
+      card.appendChild(el("div", {class:"g", style:"margin-bottom:8px", text:formatKoreanDate(ed.eventDate) + " " + ed.eventTitle, en:enDate(ed.eventDate)}));
     }
-    card.appendChild(el("div", {class:"box danger", text:state.viewError}));
+    card.appendChild(el("div", {class:"box danger", text:state.viewError, en:enOf(state.viewError)}));
     if(ed.counts) card.appendChild(renderVoteResultsBlock(ed.counts, true));
     if(state.returnToMine || ed.canOpenMine){
       card.appendChild(el("button", {
         type:"button",
         class:"btn secondary",
         text:"내 신청 보기로 돌아가기",
+        en:"Back to My registration",
         onClick:function(){
           state.returnToMine = false;
           openPersonalView("mine", state.activeId, state.activeToken);
@@ -2985,6 +3654,7 @@ function renderVoteView(){
       type:"button",
       class:"btn secondary",
       text:"신청 화면으로 돌아가기",
+    en:"Back to registration",
       onClick:function(){ state.returnToMine = false; loadPublicData(); }
     }));
     return card;
@@ -2994,22 +3664,33 @@ function renderVoteView(){
   var counts = info.counts || {yes:0, no:0, none:0, notNotified:0, total:0};
   card.appendChild(el("div", {
     class:"g",
-    text:formatKoreanDate(info.eventDate) + " " + (info.eventTitle || "") + (info.deadline ? (" · 투표 마감 " + formatVoteDeadlineKorean(info.deadline)) : "")
+    text:formatKoreanDate(info.eventDate) + " " + (info.eventTitle || "") + (info.deadline ? (" · 투표 마감 " + formatVoteDeadlineKorean(info.deadline)) : ""),
+    en:enDate(info.eventDate) + (info.deadline ? " · Vote closes " + enDeadline(info.deadline) : "")
   }));
 
-  if(info.voteState === "stopped"){
+  if(info.eventStatus === "취소" && info.nextState !== undefined){
+    var ended = canceledVoteText(info);
+    card.appendChild(el("div", {class:"box danger", text:ended.ko, en:ended.en}));
+  } else if(info.voteState === "stopped"){
     card.appendChild(el("div", {
       class:"box warn",
-      text:"참가비 올리기 투표가 중단되었습니다. 참가비는 원래 금액(" + formatMoney(info.originalFee) + ") 그대로입니다."
+      text:"참가비 올리기 투표가 중단되었습니다. 참가비는 원래 금액(" + formatMoney(info.originalFee) + ") 그대로입니다.",
+      en:"The vote on raising the fee was stopped. The fee stays at the original amount (" + enMoney(info.originalFee) + ")."
     }));
   } else if(info.eventStatus === "취소"){
     card.appendChild(el("div", {
       class:"box danger",
       text:info.status === "환불 필요"
-        ? "이 행사는 취소되었습니다. 입금하신 참가비(" + formatMoney(info.paidAmount) + ")는 운영자가 직접 전액 환불해 드립니다. '내 신청 보기'에서 환불 계좌를 입력해 주세요."
+        // The server of before sends only what was paid, not what is left after a part was refunded: no amount here
+        ? "이 행사는 취소되었습니다. 돌려받으실 돈은 운영자가 직접 환불해 드립니다. 금액은 '내 신청 보기'에서 확인하시고 환불 계좌를 입력해 주세요."
         : (info.status === "환불 완료"
-          ? "이 행사는 취소되었습니다. 입금하신 참가비(" + formatMoney(info.paidAmount) + ") 환불이 완료되었습니다."
-          : "이 행사는 취소되어 신청도 함께 취소되었습니다.")
+          ? "이 행사는 취소되었습니다. 환불이 완료되었습니다."
+          : "이 행사는 취소되어 신청도 함께 취소되었습니다."),
+      en:info.status === "환불 필요"
+        ? "This event has been canceled. The organizer will send you the money you are due back directly by bank transfer. Please check the amount and enter your refund account in My registration."
+        : (info.status === "환불 완료"
+          ? "This event has been canceled. Your refund has been completed."
+          : "This event has been canceled, and your registration was canceled with it.")
     }));
   } else {
     var summaryBox = el("div", {class:"box", style:"margin-top:12px"});
@@ -3020,12 +3701,14 @@ function renderVoteView(){
     summaryBox.appendChild(document.createTextNode("참가비를 "));
     summaryBox.appendChild(el("b", {text:formatMoney(info.originalFee) + " → " + formatMoney(info.proposedFee)}));
     summaryBox.appendChild(document.createTextNode("으로 올리면 이 인원으로 진행할 수 있습니다."));
+    summaryBox.appendChild(enSpan("We need " + enCount(info.minCount, "person", "people") + " and have " + Number(counts.total || 0) +
+      " now. If the fee goes up from " + enMoney(info.originalFee) + " to " + enMoney(info.proposedFee) + ", the event can go ahead with this number."));
     card.appendChild(summaryBox);
 
     if(info.voteState === "open"){
       if(info.voteSilenceNotice){
         var silenceBox = el("div", {class:"box warn"});
-        silenceBox.appendChild(el("b", {text:info.voteSilenceNotice}));
+        silenceBox.appendChild(el("b", {text:info.voteSilenceNotice, en:enOf(info.voteSilenceNotice)}));
         card.appendChild(silenceBox);
       }
 
@@ -3038,26 +3721,30 @@ function renderVoteView(){
       var yesLabel = el("label", {class:state.voteSelected === "yes" ? "vote-opt on" : "vote-opt"}, [
         yesRadio,
         el("div", {}, [
-          el("b", {text:"올려서라도 참가할게요"}),
-          el("br"),
+          el("b", {text:"올려서라도 참가할게요", en:"I will join at the higher fee"}),
           el("span", {
             class:"g",
             text:isPaid
               ? "진행으로 정해지면 " + formatMoney(extraAmt) + "을 더 냅니다."
-              : "진행으로 정해지면 참가비 " + formatMoney(info.proposedFee) + "을 냅니다."
+              : "진행으로 정해지면 참가비 " + formatMoney(info.proposedFee) + "을 냅니다.",
+            en:isPaid
+              ? "If the event goes ahead, you pay " + enMoney(extraAmt) + " more."
+              : "If the event goes ahead, you pay the fee of " + enMoney(info.proposedFee) + "."
           })
         ])
       ]);
       var noLabel = el("label", {class:state.voteSelected === "no" ? "vote-opt on" : "vote-opt"}, [
         noRadio,
         el("div", {}, [
-          el("b", {text:"올리면 참가하지 않을게요"}),
-          el("br"),
+          el("b", {text:"올리면 참가하지 않을게요", en:"I will not join if the fee goes up"}),
           el("span", {
             class:"g",
             text:isPaid
               ? "진행으로 정해지면 낸 돈을 전액 돌려받습니다."
-              : "진행으로 정해지면 신청이 취소됩니다."
+              : "진행으로 정해지면 신청이 취소됩니다.",
+            en:isPaid
+              ? "If the event goes ahead, you get a full refund of what you paid."
+              : "If the event goes ahead, your registration is canceled."
           })
         ])
       ]);
@@ -3106,30 +3793,44 @@ function renderVoteView(){
       form.appendChild(yesLabel);
       form.appendChild(noLabel);
       if(state.voteError){
-        form.appendChild(el("div", {class:"box danger", text:state.voteError}));
+        form.appendChild(el("div", {class:"box danger", text:state.voteError, en:enOf(state.voteError)}));
       }
       form.appendChild(el("button", {
         type:"submit",
         class:"btn",
         disabled:state.busy,
-        text:state.busy ? "저장하는 중..." : (info.voteChoice ? "투표 바꾸기" : "투표하기")
+        text:state.busy ? "저장하는 중..." : (info.voteChoice ? "투표 바꾸기" : "투표하기"),
+        en:state.busy ? "Saving..." : (info.voteChoice ? "Change my vote" : "Vote")
       }));
-      form.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"마감 전까지 바꿀 수 있습니다."}));
+      form.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"마감 전까지 바꿀 수 있습니다.", en:"You can change your vote until it closes."}));
       card.appendChild(form);
     } else if(info.voteState === "closed"){
       card.appendChild(el("div", {
         class:"box warn",
-        text:"투표가 마감되었습니다. 진행할지는 운영자가 정해 메일로 알려 드립니다."
+        text:"투표가 마감되었습니다. 진행할지는 운영자가 정해 메일로 알려 드립니다.",
+        en:"The vote has closed. The organizer will decide whether to go ahead and email you."
       }));
       var myChoiceText = info.voteChoice === "yes"
         ? "올려서라도 참가할게요"
         : (info.voteChoice === "no"
           ? "올리면 참가하지 않을게요"
           : (info.voteNoticeSent ? "투표하지 않음 (올려서 진행 시 자동 참가 처리)" : "투표 안내를 받지 못함 (올려서 진행 시 원래 참가비 유지)"));
-      card.appendChild(el("div", {class:"box", text:"내 선택: " + myChoiceText}));
+      var myChoiceEn = info.voteChoice === "yes"
+        ? "I will join at the higher fee"
+        : (info.voteChoice === "no"
+          ? "I will not join if the fee goes up"
+          : (info.voteNoticeSent ? "Did not vote (counted as joining if the fee is raised)" : "Did not receive the vote notice (you keep the original fee if the fee is raised)"));
+      card.appendChild(el("div", {class:"box", text:"내 선택: " + myChoiceText, en:"My choice: " + myChoiceEn}));
     } else if(info.voteState === "raised"){
       if(info.feeReply === "수락" || info.feeReply === "자동 참가" || info.feeReply === "투표 안내 못 받음"){
         var outcomeText = "";
+        var outcomeEn = "It was decided to raise the fee to " + enMoney(info.raisedFee) + " and go ahead. " + (info.feeReply === "투표 안내 못 받음"
+          ? "You did not receive the vote notice, so your fee stays at the original amount (" + enMoney(info.appliedFee) + ")."
+          : (info.feeReply === "자동 참가"
+            ? "We did not hear from you before the vote closed, so, as announced, you are counted as joining at the higher fee. " + (info.isAfterRefundDeadline
+              ? "The refund period has passed, so you cannot cancel or get a refund."
+              : "If you do not want to join, you can cancel in My registration and get a full refund until " + enDate(info.refundLastDate) + ".")
+            : "You are registered as joining at the higher fee."));
         if(info.feeReply === "투표 안내 못 받음"){
           outcomeText = "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 투표 안내를 받지 못하셔서 원래 참가비(" + formatMoney(info.appliedFee) + ") 그대로 유지됩니다.";
         } else if(info.feeReply === "자동 참가"){
@@ -3139,30 +3840,37 @@ function renderVoteView(){
         } else {
           outcomeText = "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 올려서라도 참가로 등록되어 있습니다.";
         }
-        card.appendChild(el("div", {class:info.feeReply === "수락" ? "box ok" : "box warn", text:outcomeText}));
+        card.appendChild(el("div", {class:info.feeReply === "수락" ? "box ok" : "box warn", text:outcomeText, en:outcomeEn}));
         if(Number(info.amountToPay || 0) > 0 && info.account){
           var payBox = el("div", {class:"box"});
-          payBox.appendChild(el("b", {text:"입금 안내"}));
-          payBox.appendChild(el("div", {style:"margin-top:6px", text:(Number(info.paidAmount || 0) > 0 ? "추가로 입금하실 금액: " : "입금하실 금액: ") + formatMoney(info.amountToPay)}));
-          payBox.appendChild(el("div", {text:"은행: " + (info.bank || "")}));
-          payBox.appendChild(el("div", {text:"계좌번호: " + (info.account || "")}));
-          payBox.appendChild(el("div", {text:"예금주: " + (info.holder || "")}));
-          payBox.appendChild(el("div", {text:"입금 기한: " + (info.dueText || "")}));
+          payBox.appendChild(el("b", {text:"입금 안내", enLine:"Payment"}));
+          var morePay = Number(info.paidAmount || 0) > 0;
+          payBox.appendChild(el("div", {style:"margin-top:6px"}, [
+            biLine(morePay ? "추가로 입금하실 금액" : "입금하실 금액", morePay ? "Additional amount" : "Amount"), ": ", biMoney(info.amountToPay)
+          ]));
+          payBox.appendChild(el("div", {}, [biLine("은행", "Bank"), ": " + (info.bank || "")]));
+          payBox.appendChild(el("div", {}, [biLine("계좌번호", "Account No."), ": " + (info.account || "")]));
+          payBox.appendChild(el("div", {}, [biLine("예금주", "Holder"), ": " + (info.holder || "")]));
+          payBox.appendChild(el("div", {}, [biLine("입금 기한", "Due"), ": ", bi(info.dueText || "", enOf(info.dueText))]));
           card.appendChild(payBox);
         } else if(Number(info.amountToPay || 0) === 0){
-          card.appendChild(el("div", {class:"box", text:"참가비(" + formatMoney(info.appliedFee) + ") 입금이 모두 완료되었습니다."}));
+          card.appendChild(el("div", {class:"box", text:"참가비(" + formatMoney(info.appliedFee) + ") 입금이 모두 완료되었습니다.", en:"Your fee (" + enMoney(info.appliedFee) + ") is fully paid."}));
         }
       } else if(info.feeReply === "환불 요청"){
         card.appendChild(el("div", {
           class:info.status === "환불 완료" ? "box ok" : "box warn",
           text:info.status === "환불 완료"
             ? "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 입금하신 참가비(" + formatMoney(info.paidAmount) + ") 환불이 완료되었습니다."
-            : "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 올리면 참가하지 않겠다고 선택하셔서, 입금하신 참가비 전액(" + formatMoney(info.paidAmount) + ")을 운영자가 확인 후 직접 송금해 드립니다. '내 신청 보기'에서 환불 계좌를 입력해 주세요."
+            : "참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 올리면 참가하지 않겠다고 선택하셔서, 입금하신 참가비 전액(" + formatMoney(info.paidAmount) + ")을 운영자가 확인 후 직접 송금해 드립니다. '내 신청 보기'에서 환불 계좌를 입력해 주세요.",
+          en:"It was decided to raise the fee to " + enMoney(info.raisedFee) + " and go ahead. " + (info.status === "환불 완료"
+            ? "The fee you paid (" + enMoney(info.paidAmount) + ") has been refunded."
+            : "You chose not to join if the fee goes up, so the organizer will check and send you the full fee you paid (" + enMoney(info.paidAmount) + ") directly by bank transfer. Please enter your refund account in My registration.")
         }));
       } else if(info.feeReply === "취소 요청"){
         card.appendChild(el("div", {
           class:"box",
-          text:"참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 올리면 참가하지 않겠다고 선택하셔서 신청이 취소되었습니다."
+          text:"참가비를 " + formatMoney(info.raisedFee) + "으로 올려 진행하기로 정해졌습니다. 올리면 참가하지 않겠다고 선택하셔서 신청이 취소되었습니다.",
+          en:"It was decided to raise the fee to " + enMoney(info.raisedFee) + " and go ahead. You chose not to join if the fee goes up, so your registration was canceled."
         }));
       }
     }
@@ -3175,6 +3883,7 @@ function renderVoteView(){
       type:"button",
       class:"btn secondary",
       text:"내 신청 보기로 돌아가기",
+        en:"Back to My registration",
       onClick:function(){
         state.returnToMine = false;
         openPersonalView("mine", state.activeId, state.activeToken);
@@ -3186,6 +3895,7 @@ function renderVoteView(){
     type:"button",
     class:"btn secondary",
     text:"신청 화면으로 돌아가기",
+    en:"Back to registration",
     onClick:function(){ state.returnToMine = false; loadPublicData(); }
   }));
   return card;
@@ -3196,8 +3906,8 @@ function render(){
   clearNode(app);
   if(state.view === "loading"){
     var c = el("div", {class:"m"});
-    c.appendChild(el("h3", {text:"트랙데이 참가 신청"}));
-    c.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"불러오는 중입니다..."}));
+    c.appendChild(el("h3", {text:"트랙데이 참가 신청", en:"Track day registration"}));
+    c.appendChild(el("div", {class:"g", style:"margin-top:8px", text:"불러오는 중입니다...", en:"Loading..."}));
     app.appendChild(c);
     return;
   }
@@ -3241,7 +3951,7 @@ function startWithHash(rawHash){
   var id = params.id || "";
   var t = params.t || "";
   if((v === "mine" || v === "vote") && id && t){
-    openPersonalView(v, id, t);
+    openPersonalView(v, id, t, params.c);
   } else {
     loadPublicData();
   }
