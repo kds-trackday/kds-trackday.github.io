@@ -239,6 +239,12 @@ button:disabled{cursor:not-allowed;opacity:.52}
   outline:2px solid rgba(23,105,74,.22);
   border-color:var(--green);
 }
+.addr .addr-find{width:100%;border-color:var(--green);background:var(--green-soft);color:var(--green-text);font-weight:700;padding:10px}
+.addr-fix{background:var(--box);overflow-wrap:anywhere}
+.addr .f + .f{margin-top:6px}
+.addr-link{border:0;background:none;padding:6px 0;color:var(--green-text);font-size:12.5px;text-decoration:underline;text-align:left;display:block}
+.addr .consent-label{display:flex}
+.addr-panel{border:1px solid var(--input-border);border-radius:9px;margin-top:6px;height:420px;overflow:hidden;background:#fff}
 .hp-field{
   position:absolute;
   left:-9999px;
@@ -728,6 +734,8 @@ var EN_TEXT = {
   "연락처를 올바르게 입력해 주세요. (예: 010-0000-0000)":"Please enter a valid phone number. (e.g. 010-0000-0000)",
   "이메일 주소를 올바르게 입력해 주세요.":"Please enter a valid email address.",
   "주소를 1~120자 이내로 입력해 주세요.":"Please enter your address (1-120 characters).",
+  "주소 검색을 눌러 주소를 골라 주세요.":"Please search for your address and select it. If you live outside Korea, check \"I live outside Korea\".",
+  "외국 주소는 영어로 적어 주세요.":"Please enter your address in English (letters, numbers and basic symbols only).",
   "팀명을 입력해 주세요. 개인이면 '개인'이라고 적어 주세요.":"Please enter your team. No team? Enter \"Individual\".",
   "주민등록번호 13자리를 숫자로 입력해 주세요.":"Please enter the 13 digits of your resident registration number.",
   "주민등록번호 앞 6자리와 뒤 첫 자리(1~8)를 확인해 주세요.":"Please check the first 6 digits and the 7th digit (1-8) of your resident registration number.",
@@ -1071,6 +1079,200 @@ function maskRrnDigits(digits){
   return "●●●●●●-●●●●●●●";
 }
 
+/* ============================================================
+ * Address: Korean addresses come from the Kakao postcode search, addresses abroad are typed in English.
+ * The server gets one line, as before: "(00000) 도로명주소, 상세주소" or the English address.
+ * ============================================================ */
+var POSTCODE_SRC = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+var ADDRESS_MAX = 120;
+var postcodeReady = null;
+var addressSearch = 0; // the search now on the screen. Anything drawn anew counts up, so a late answer is dropped.
+
+function postcodeClass(){
+  return (window.kakao && window.kakao.Postcode) || (window.daum && window.daum.Postcode) || null;
+}
+
+// Loaded only when someone presses the search button, and never where resident numbers are asked for:
+// a script from outside can read everything typed on the page. There the address is typed by hand.
+function addressSearchOff(info){
+  var events = (state.pubData && state.pubData.events) || [];
+  function asks(rrn){ return rrn === "wait" || !!(rrn && rrn.keyId); }
+  return asks(info && info.rrn) || events.some(function(ev){ return asks(ev.rrn); });
+}
+
+function loadPostcode(){
+  if(postcodeClass()) return Promise.resolve(postcodeClass());
+  if(postcodeReady) return postcodeReady;
+  postcodeReady = new Promise(function(resolve, reject){
+    var tag = document.createElement("script");
+    var timer = setTimeout(function(){ reject(new Error("timeout")); }, 10000);
+    tag.src = POSTCODE_SRC;
+    tag.async = true;
+    tag.onload = function(){
+      clearTimeout(timer);
+      if(postcodeClass()) resolve(postcodeClass()); else reject(new Error("missing"));
+    };
+    tag.onerror = function(){ clearTimeout(timer); reject(new Error("blocked")); };
+    document.head.appendChild(tag);
+  });
+  postcodeReady.catch(function(){ postcodeReady = null; });
+  return postcodeReady;
+}
+
+// Phones put curly quotes and long dashes by themselves
+function plainEnglish(text){
+  return String(text || "").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\u00A0/g, " ").trim();
+}
+
+function isEnglishAddress(text){
+  return /^[\x20-\x7E]+$/.test(text) && /[A-Za-z]/.test(text);
+}
+
+// mode: "search" (base + detail) | "manual" (text) | "abroad" (abroad); home: the mode to go back to from abroad
+function parseAddress(text){
+  var t = String(text || "").trim();
+  var a = {mode:"search", home:"search", base:"", detail:"", text:"", abroad:""};
+  if(!t) return a;
+  var m = /^(\(\d{5}\) [^,]*[가-힣][^,]*)(?:, ([\s\S]*))?$/.exec(t);
+  if(m){
+    a.base = m[1];
+    a.detail = m[2] || "";
+  } else if(isEnglishAddress(t)){
+    a.mode = "abroad";
+    a.abroad = t;
+  } else {
+    a.mode = "manual";
+    a.text = t;
+  }
+  return a;
+}
+
+function composeAddress(a){
+  if(a.mode === "abroad") return plainEnglish(a.abroad);
+  if(a.mode === "manual") return a.text.trim();
+  if(!a.base) return "";
+  return a.base + (a.detail.trim() ? ", " + a.detail.trim() : "");
+}
+
+function addressError(a){
+  var text = composeAddress(a);
+  if(a.mode === "search" && !a.base) return "주소 검색을 눌러 주소를 골라 주세요.";
+  if(!text || text.length > ADDRESS_MAX) return "주소를 1~120자 이내로 입력해 주세요.";
+  if(a.mode === "abroad" && !isEnglishAddress(text)) return "외국 주소는 영어로 적어 주세요.";
+  return "";
+}
+
+// Draws itself again on its own, so the rest of the form keeps its place. onChange gets the one line for the server.
+function renderAddressField(a, onChange, noSearch){
+  var wrap = el("div", {class:"field addr"});
+
+  function changed(){ onChange(composeAddress(a)); }
+
+  function draw(focusDetail){
+    addressSearch++;
+    clearNode(wrap);
+    if(noSearch && a.mode === "search" && !a.base) a.mode = "manual";
+    var abroad = a.mode === "abroad";
+    var lbl = el("label");
+    lbl.appendChild(abroad ? el("span", {lang:"en", text:"Address "}) : biLine("주소", "Address"));
+    if(abroad) lbl.appendChild(el("span", {class:"g", text:"주소"}));
+    lbl.appendChild(document.createTextNode(" "));
+    lbl.appendChild(el("span", {class:"r", text:"*"}));
+    wrap.appendChild(lbl);
+
+    if(abroad){
+      wrap.appendChild(el("input", {
+        type:"text", class:"f", lang:"en", value:a.abroad, "aria-label":"Address",
+        placeholder:"123 Sample Street, Sample City, USA",
+        onInput:function(e){ a.abroad = e.target.value; changed(); }
+      }));
+      wrap.appendChild(el("div", {class:"g", lang:"en", style:"margin-top:4px", text:"English letters and numbers only"}));
+    } else if(a.mode === "manual"){
+      wrap.appendChild(el("input", {
+        type:"text", class:"f", value:a.text, "aria-label":"주소 / Address", placeholder:"예: 예시시 예시구 예시로 12",
+        onInput:function(e){ a.text = e.target.value; changed(); }
+      }));
+      if(!noSearch) wrap.appendChild(el("button", {type:"button", class:"addr-link", text:"주소 검색으로 찾기", enLine:"Search instead", onClick:function(){
+        openSearch(); // what is typed stays until another address is picked
+      }}));
+    } else if(a.base){
+      wrap.appendChild(el("div", {class:"f addr-fix", text:a.base}));
+      var detail = el("input", {
+        type:"text", class:"f", value:a.detail, "aria-label":"상세 주소 / Unit", placeholder:"예: 101동 1001호 / Unit 1001",
+        onInput:function(e){ a.detail = e.target.value; changed(); }
+      });
+      wrap.appendChild(detail);
+      wrap.appendChild(el("div", {class:"g", style:"margin-top:4px", text:"동·호수가 없으면 비워 두세요", enLine:"Leave blank if none"}));
+      wrap.appendChild(noSearch
+        ? el("button", {type:"button", class:"addr-link", text:"주소 직접 적기", enLine:"Type the address", onClick:typeIt})
+        : el("button", {type:"button", class:"addr-link", text:"주소 다시 검색", enLine:"Search again", onClick:function(){ openSearch(); }}));
+      if(focusDetail && detail.focus) detail.focus();
+    } else {
+      wrap.appendChild(el("button", {type:"button", class:"b addr-find", text:"주소 검색", enLine:"Search Korean address", onClick:function(){ openSearch(); }}));
+    }
+
+    var panel = el("div");
+    wrap.appendChild(panel);
+    wrap.searchPanel = panel;
+
+    var check = el("label", {class:"consent-label"});
+    check.appendChild(el("input", {type:"checkbox", checked:abroad, onChange:function(e){
+      if(e.target.checked){ a.home = a.mode; a.mode = "abroad"; } else { a.mode = a.home; }
+      changed();
+      draw();
+    }}));
+    check.appendChild(el("span", {}, [el("span", {lang:"en", text:"I live outside Korea"}), document.createTextNode(" / 외국 주소 직접 입력")]));
+    wrap.appendChild(check);
+  }
+
+  function openSearch(){
+    var mine = ++addressSearch;
+    var panel = wrap.searchPanel;
+    clearNode(panel);
+    var box = el("div", {class:"addr-panel"}, [el("div", {class:"g", style:"padding:11px", text:"주소 검색을 불러오는 중입니다...", en:"Loading the address search..."})]);
+    panel.appendChild(box);
+    panel.appendChild(el("button", {type:"button", class:"addr-link", text:"검색이 안 되면 직접 적기", enLine:"Type it in instead", onClick:typeIt}));
+    panel.appendChild(el("button", {type:"button", class:"addr-link", text:"검색 닫기", enLine:"Close search", onClick:function(){ addressSearch++; clearNode(panel); }}));
+
+    loadPostcode().then(function(Postcode){
+      if(mine !== addressSearch) return;
+      clearNode(box);
+      new Postcode({
+        width:"100%",
+        height:"100%",
+        maxSuggestItems:5,
+        oncomplete:function(d){
+          if(mine !== addressSearch) return;
+          var road = d.userSelectedType === "J" ? (d.jibunAddress || d.autoJibunAddress || d.roadAddress) : (d.roadAddress || d.autoRoadAddress || d.jibunAddress);
+          var picked = String(road || d.address || "").replace(/,/g, " ").replace(/\s+/g, " ").trim();
+          if(!picked) return;
+          a.mode = "search";
+          a.base = "(" + d.zonecode + ") " + picked;
+          a.detail = "";
+          a.text = ""; // typed before; the newly picked one counts
+          changed();
+          draw(true);
+        }
+      }).embed(box, {autoClose:false});
+    }).catch(function(){
+      if(mine !== addressSearch) return;
+      clearNode(box);
+      box.style.height = "auto";
+      box.appendChild(el("div", {class:"r", style:"padding:11px", text:"주소 검색을 열지 못했습니다. 아래 '직접 적기'를 눌러 주세요.", en:"The address search did not open. Please press \"Type it in instead\" below."}));
+    });
+  }
+
+  function typeIt(){
+    if(a.mode === "search" && a.base) a.text = composeAddress(a);
+    a.mode = "manual";
+    changed();
+    draw();
+  }
+
+  draw();
+  return wrap;
+}
+
 function validateApplicantDetails(data, requireEmail){
   var name = String(data.name || "").trim();
   var depositorName = String(data.depositorName || "").trim();
@@ -1088,7 +1290,8 @@ function validateApplicantDetails(data, requireEmail){
       return {ok:false, error:"이메일 주소를 올바르게 입력해 주세요."};
     }
   }
-  if(!address || address.length > 120) return {ok:false, error:"주소를 1~120자 이내로 입력해 주세요."};
+  var addressBad = addressError(data.addr);
+  if(addressBad) return {ok:false, error:addressBad};
   if(!team || team.length > 40) return {ok:false, error:"팀명을 입력해 주세요. 개인이면 '개인'이라고 적어 주세요."};
   if(checkFieldsForRrn([name, depositorName, phone, requireEmail ? email : "", address, team])){
     return {ok:false, error:ERROR_MESSAGES.looksRrn};
@@ -1268,6 +1471,7 @@ var state = {
     phone:"",
     email:"",
     address:"",
+    addr:parseAddress(""), // what is on the screen, address is made from it
     team:"개인",
     rrnPlain:"",
     rrnConsent:false,
@@ -1323,6 +1527,7 @@ function resetSignupDraft(){
     phone:"",
     email:"",
     address:"",
+    addr:parseAddress(""),
     team:"개인",
     rrnPlain:"",
     rrnConsent:false,
@@ -2022,7 +2227,7 @@ function renderSignupForm(){
   }
 
   addField("이메일", "Email", "접수·확정 안내용", "For registration and confirmation notices", "email", "email", "예: sample@example.com", 100, true);
-  addField("주소", "Address", "", "", "address", "text", "예: 예시시 예시구", 120, true);
+  form.appendChild(renderAddressField(state.formDraft.addr, function(text){ state.formDraft.address = text; }, addressSearchOff()));
   addField("팀명", "Team", "개인이면 \"개인\"", "No team? Enter \"Individual\"", "team", "text", "개인", 40, true);
 
   form.appendChild(hpInput);
@@ -3365,6 +3570,7 @@ function renderMineView(){
         name:info.name || "",
         phone:info.phone || "",
         address:info.address || "",
+        addr:parseAddress(info.address),
         team:info.team || "",
         depositorName:info.depositorName || ""
       };
@@ -3372,7 +3578,6 @@ function renderMineView(){
     var md = state.mineEditDraft;
     var eName = el("input", {type:"text", class:"f", maxlength:40, value:md.name, onInput:function(e){ md.name = e.target.value; }});
     var ePhone = el("input", {type:"tel", class:"f", maxlength:20, value:md.phone, onInput:function(e){ md.phone = e.target.value; }});
-    var eAddr = el("input", {type:"text", class:"f", maxlength:120, value:md.address, onInput:function(e){ md.address = e.target.value; }});
     var eTeam = el("input", {type:"text", class:"f", maxlength:40, value:md.team, onInput:function(e){ md.team = e.target.value; }});
     var eDep = el("input", {type:"text", class:"f", maxlength:40, value:md.depositorName, placeholder:"신청자와 같으면 비워 두세요", disabled:!info.canEditDepositor, onInput:function(e){ md.depositorName = e.target.value; }});
 
@@ -3384,7 +3589,8 @@ function renderMineView(){
         var check = validateApplicantDetails({
           name:eName.value,
           phone:ePhone.value,
-          address:eAddr.value,
+          address:md.address,
+          addr:md.addr,
           team:eTeam.value,
           depositorName:info.canEditDepositor ? eDep.value : ""
         }, false);
@@ -3432,7 +3638,7 @@ function renderMineView(){
     }
     addEditField("이름 *", "Full name", eName);
     addEditField("연락처 *", "Phone", ePhone);
-    addEditField("주소 *", "Address", eAddr);
+    eForm.appendChild(renderAddressField(md.addr, function(text){ md.address = text; }, addressSearchOff(info)));
     addEditField("팀명 *", "Team", eTeam);
     addEditField(info.canEditDepositor ? "입금자 이름 (신청자와 다를 때만)" : "입금자 이름 (입금 확인 후 변경 불가)",
       info.canEditDepositor ? "Name on the bank transfer, if different" : "Name on the bank transfer (cannot be changed after payment is confirmed)", eDep, true);
@@ -3902,6 +4108,7 @@ function renderVoteView(){
 }
 
 function render(){
+  addressSearch++;
   var app = document.getElementById("app");
   clearNode(app);
   if(state.view === "loading"){
